@@ -1,0 +1,672 @@
+SESSION_PARAMS {}
+$ nvidia-smi
+Tue Oct 20 22:03:06 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   51C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   39C    P8             11W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+[exit 0]
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658318848  1162391552 27870035968     1318912  5104656384 32495927296
+Swap:              0           0           0
+
+
+[exit 0]
+$ curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+
+  stable-x86_64-unknown-linux-gnu installed - rustc 1.99.1 (58cf8f9c3 2026-10-13)
+
+
+Rust is installed now. Great!
+
+To get started you may need to restart your current shell.
+This would reload your PATH environment variable to include
+Cargo's bin directory ($HOME/.cargo/bin).
+
+To configure your current shell, you need to source the
+corresponding env file under $HOME/.cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "$HOME/.cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-10-15 for version 1.99.1 (58cf8f9c3 2026-10-13)
+info: downloading 3 components
+info: default toolchain set to stable-x86_64-unknown-linux-gnu
+
+[exit 0]
+$ /root/.cargo/bin/cargo --version
+cargo 1.99.1 (5f94df478 2026-08-27)
+
+
+[exit 0]
+$ cd /root/t4_ascent && /root/.cargo/bin/cargo build --release 2>&1
+    Updating crates.io index
+     Locking 4 packages to highest compatible versions
+ Downloading crates ...
+  Downloaded cfg-if v1.0.5
+  Downloaded libloading v0.9.0
+  Downloaded cudarc v0.19.10
+   Compiling cfg-if v1.0.5
+   Compiling cudarc v0.19.10
+   Compiling libloading v0.9.0
+   Compiling t4_ascent v0.1.0 (/root/t4_ascent)
+warning: variable does not need to be mutable
+    --> src/main.rs:1433:10
+     |
+1433 |     let (mut tensors, _meta) = init_model(1337);
+     |          ----^^^^^^^
+     |          |
+     |          help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `dev` is never read
+  --> src/main.rs:48:5
+   |
+45 | struct Tensor {
+   |        ------ field in this struct
+...
+48 |     dev: Option<cudarc::driver::CudaSlice<f32>>,
+   |     ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `sq_partial` and `reduce_sum` are never read
+   --> src/main.rs:742:5
+    |
+728 | struct Kernels {
+    |        ------- fields in this struct
+...
+742 |     sq_partial: CudaFunction,
+    |     ^^^^^^^^^^
+743 |     reduce_sum: CudaFunction,
+    |     ^^^^^^^^^^
+
+warning: associated constants `B1`, `B2`, and `EPS` are never used
+    --> src/main.rs:1329:7
+     |
+ 833 | impl Engine {
+     | ----------- associated constants in this implementation
+...
+1329 | const B1: f32 = 0.9;
+     |       ^^
+1330 | const B2: f32 = 0.98;
+     |       ^^
+1331 | const EPS: f32 = 1e-8;
+     |       ^^^
+
+warning: `t4_ascent` (bin "t4_ascent") generated 4 warnings (run `cargo fix --bin "t4_ascent" -p t4_ascent` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 17.01s
+
+
+[exit 0]
+BUILD_SECS 17 rc=0
+SHARD_PATH /kaggle/input/datasets/amadiisdore/atlas-domain-v11/mixed_train.shard.bin
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658318848  1223303168 26583310336     1318912  6330187776 32435015680
+Swap:              0           0           0
+
+
+[exit 0]
+$ cd /root/t4_ascent && ATLAS_XRAY=1 ATLAS_SHARD=/kaggle/input/datasets/amadiisdore/atlas-domain-v11/mixed_train.shard.bin LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [4484, 14616, 12409, 15839, 380, 1144, 8821, 3084, 501, 12244, 380, 14697]
+  first 12 kernel targets (tokens[r+1]): [14616, 12409, 15839, 380, 1144, 8821, 3084, 501, 12244, 380, 14697, 229]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_abs_diff=2.384e-7 at[49]
+  L0 q (post-rope)             PASS  max_abs_diff=3.725e-8 at[2318]
+  L0 k (post-rope)             PASS  max_abs_diff=3.725e-8 at[67211]
+  L0 v                         PASS  max_abs_diff=4.470e-8 at[4183]
+  L0 attn                      PASS  max_abs_diff=2.235e-8 at[36]
+  L0 xm (attn+skip)            PASS  max_abs_diff=1.164e-10 at[14]
+  L0 n2 (rms2)                 PASS  max_abs_diff=2.980e-7 at[4783]
+  L0 g (w1)                    PASS  max_abs_diff=4.470e-8 at[512689]
+  L0 u (w3)                    PASS  max_abs_diff=4.470e-8 at[89497]
+  L0 gate (swiglu)             PASS  max_abs_diff=5.821e-10 at[107430]
+── Layer 1 ──
+  L1 n1 (rms1)                 PASS  max_abs_diff=2.980e-7 at[7269]
+  L1 q (post-rope)             PASS  max_abs_diff=4.098e-8 at[127467]
+  L1 k (post-rope)             PASS  max_abs_diff=3.912e-8 at[57718]
+  L1 v                         PASS  max_abs_diff=3.539e-8 at[57648]
+  L1 attn                      PASS  max_abs_diff=1.863e-8 at[426]
+  L1 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[1496]
+  L1 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[3668]
+  L1 g (w1)                    PASS  max_abs_diff=5.215e-8 at[485295]
+  L1 u (w3)                    PASS  max_abs_diff=3.725e-8 at[185829]
+  L1 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[37459]
+── Layer 2 ──
+  L2 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[2320]
+  L2 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[121336]
+  L2 k (post-rope)             PASS  max_abs_diff=4.750e-8 at[88107]
+  L2 v                         PASS  max_abs_diff=3.725e-8 at[123907]
+  L2 attn                      PASS  max_abs_diff=1.863e-8 at[99]
+  L2 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[202]
+  L2 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[17623]
+  L2 g (w1)                    PASS  max_abs_diff=5.215e-8 at[347455]
+  L2 u (w3)                    PASS  max_abs_diff=3.912e-8 at[242819]
+  L2 gate (swiglu)             PASS  max_abs_diff=5.821e-10 at[50985]
+── Layer 3 ──
+  L3 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[19495]
+  L3 q (post-rope)             PASS  max_abs_diff=3.539e-8 at[28807]
+  L3 k (post-rope)             PASS  max_abs_diff=4.191e-8 at[120555]
+  L3 v                         PASS  max_abs_diff=4.098e-8 at[126804]
+  L3 attn                      PASS  max_abs_diff=2.421e-8 at[202]
+  L3 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[1986]
+  L3 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[7160]
+  L3 g (w1)                    PASS  max_abs_diff=4.843e-8 at[276128]
+  L3 u (w3)                    PASS  max_abs_diff=5.215e-8 at[243665]
+  L3 gate (swiglu)             PASS  max_abs_diff=6.112e-10 at[277665]
+── Layer 4 ──
+  L4 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[7160]
+  L4 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[105451]
+  L4 k (post-rope)             PASS  max_abs_diff=5.029e-8 at[127083]
+  L4 v                         PASS  max_abs_diff=4.284e-8 at[63650]
+  L4 attn                      PASS  max_abs_diff=2.421e-8 at[71]
+  L4 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[1060]
+  L4 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[24893]
+  L4 g (w1)                    PASS  max_abs_diff=4.470e-8 at[228229]
+  L4 u (w3)                    PASS  max_abs_diff=5.215e-8 at[222389]
+  L4 gate (swiglu)             PASS  max_abs_diff=5.675e-10 at[372090]
+── Layer 5 ──
+  L5 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[213]
+  L5 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[109585]
+  L5 k (post-rope)             PASS  max_abs_diff=3.632e-8 at[125395]
+  L5 v                         PASS  max_abs_diff=3.725e-8 at[31424]
+  L5 attn                      PASS  max_abs_diff=1.863e-8 at[386]
+  L5 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[1060]
+  L5 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[24893]
+  L5 g (w1)                    PASS  max_abs_diff=4.284e-8 at[520662]
+  L5 u (w3)                    PASS  max_abs_diff=4.098e-8 at[391989]
+  L5 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[22432]
+── Layer 6 ──
+  L6 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[1986]
+  L6 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[8966]
+  L6 k (post-rope)             PASS  max_abs_diff=4.284e-8 at[14160]
+  L6 v                         PASS  max_abs_diff=4.470e-8 at[8653]
+  L6 attn                      PASS  max_abs_diff=2.375e-8 at[391]
+  L6 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[162]
+  L6 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[2557]
+  L6 g (w1)                    PASS  max_abs_diff=5.588e-8 at[275112]
+  L6 u (w3)                    PASS  max_abs_diff=5.215e-8 at[449615]
+  L6 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[107925]
+── Layer 7 ──
+  L7 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[1986]
+  L7 q (post-rope)             PASS  max_abs_diff=4.098e-8 at[103115]
+  L7 k (post-rope)             PASS  max_abs_diff=4.098e-8 at[21524]
+  L7 v                         PASS  max_abs_diff=3.725e-8 at[4861]
+  L7 attn                      PASS  max_abs_diff=2.328e-8 at[366]
+  L7 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[81]
+  L7 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[30710]
+  L7 g (w1)                    PASS  max_abs_diff=4.098e-8 at[192011]
+  L7 u (w3)                    PASS  max_abs_diff=4.098e-8 at[101577]
+  L7 gate (swiglu)             PASS  max_abs_diff=7.276e-10 at[43818]
+── Layer 8 ──
+  L8 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[1822]
+  L8 q (post-rope)             PASS  max_abs_diff=4.284e-8 at[106667]
+  L8 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[30135]
+  L8 v                         PASS  max_abs_diff=4.470e-8 at[127358]
+  L8 attn                      PASS  max_abs_diff=1.863e-8 at[81]
+  L8 xm (attn+skip)            PASS  max_abs_diff=4.657e-10 at[281]
+  L8 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[39896]
+  L8 g (w1)                    PASS  max_abs_diff=4.098e-8 at[171473]
+  L8 u (w3)                    PASS  max_abs_diff=4.098e-8 at[134265]
+  L8 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[353054]
+── Layer 9 ──
+  L9 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[281]
+  L9 q (post-rope)             PASS  max_abs_diff=4.098e-8 at[102877]
+  L9 k (post-rope)             PASS  max_abs_diff=3.981e-8 at[88747]
+  L9 v                         PASS  max_abs_diff=4.470e-8 at[33939]
+  L9 attn                      PASS  max_abs_diff=2.235e-8 at[391]
+  L9 xm (attn+skip)            PASS  max_abs_diff=4.657e-10 at[281]
+  L9 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[3518]
+  L9 g (w1)                    PASS  max_abs_diff=5.215e-8 at[212771]
+  L9 u (w3)                    PASS  max_abs_diff=4.843e-8 at[62766]
+  L9 gate (swiglu)             PASS  max_abs_diff=5.530e-10 at[453277]
+── Layer 10 ──
+  L10 n1 (rms1)                PASS  max_abs_diff=4.172e-7 at[2069]
+  L10 q (post-rope)            PASS  max_abs_diff=4.284e-8 at[112267]
+  L10 k (post-rope)            PASS  max_abs_diff=3.539e-8 at[102603]
+  L10 v                        PASS  max_abs_diff=4.284e-8 at[58434]
+  L10 attn                     PASS  max_abs_diff=2.049e-8 at[433]
+  L10 xm (attn+skip)           PASS  max_abs_diff=4.657e-10 at[281]
+  L10 n2 (rms2)                PASS  max_abs_diff=4.768e-7 at[3518]
+  L10 g (w1)                   PASS  max_abs_diff=4.098e-8 at[356535]
+  L10 u (w3)                   PASS  max_abs_diff=4.470e-8 at[365442]
+  L10 gate (swiglu)            PASS  max_abs_diff=6.985e-10 at[268475]
+── Layer 11 ──
+  L11 n1 (rms1)                PASS  max_abs_diff=4.768e-7 at[7680]
+  L11 q (post-rope)            PASS  max_abs_diff=4.563e-8 at[102155]
+  L11 k (post-rope)            PASS  max_abs_diff=4.098e-8 at[126795]
+  L11 v                        PASS  max_abs_diff=3.539e-8 at[69623]
+  L11 attn                     PASS  max_abs_diff=2.794e-8 at[267]
+  L11 xm (attn+skip)           PASS  max_abs_diff=5.821e-10 at[281]
+  L11 n2 (rms2)                PASS  max_abs_diff=5.960e-7 at[3576]
+  L11 g (w1)                   PASS  max_abs_diff=5.588e-8 at[475093]
+  L11 u (w3)                   PASS  max_abs_diff=4.470e-8 at[59121]
+  L11 gate (swiglu)            PASS  max_abs_diff=4.948e-10 at[295459]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=4.768e-7 at[281]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.980e-8 at[242294]  (prefix 4080000 of cpu=4080000 gpu=4096000)
+  cpu_loss (next-token, ln)      = 9.682301   (expect ~ln(VOCAB)≈9.6803)
+  cpu_loss (identity, ln)        = 9.681109
+  cpu_loss (next-token, ln2*ln)  = 6.723476
+  gpu_loss (live engine)         = 9.682302
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 1.192e-3  |gpu-cpu_lse| = 2.959e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+[exit 0]
+$ XRAY rc=0
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [4484, 14616, 12409, 15839, 380, 1144, 8821, 3084, 501, 12244, 380, 14697]
+  first 12 kernel targets (tokens[r+1]): [14616, 12409, 15839, 380, 1144, 8821, 3084, 501, 12244, 380, 14697, 229]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_abs_diff=2.384e-7 at[49]
+  L0 q (post-rope)             PASS  max_abs_diff=3.725e-8 at[2318]
+  L0 k (post-rope)             PASS  max_abs_diff=3.725e-8 at[67211]
+  L0 v                         PASS  max_abs_diff=4.470e-8 at[4183]
+  L0 attn                      PASS  max_abs_diff=2.235e-8 at[36]
+  L0 xm (attn+skip)            PASS  max_abs_diff=1.164e-10 at[14]
+  L0 n2 (rms2)                 PASS  max_abs_diff=2.980e-7 at[4783]
+  L0 g (w1)                    PASS  max_abs_diff=4.470e-8 at[512689]
+  L0 u (w3)                    PASS  max_abs_diff=4.470e-8 at[89497]
+  L0 gate (swiglu)             PASS  max_abs_diff=5.821e-10 at[107430]
+── Layer 1 ──
+  L1 n1 (rms1)                 PASS  max_abs_diff=2.980e-7 at[7269]
+  L1 q (post-rope)             PASS  max_abs_diff=4.098e-8 at[127467]
+  L1 k (post-rope)             PASS  max_abs_diff=3.912e-8 at[57718]
+  L1 v                         PASS  max_abs_diff=3.539e-8 at[57648]
+  L1 attn                      PASS  max_abs_diff=1.863e-8 at[426]
+  L1 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[1496]
+  L1 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[3668]
+  L1 g (w1)                    PASS  max_abs_diff=5.215e-8 at[485295]
+  L1 u (w3)                    PASS  max_abs_diff=3.725e-8 at[185829]
+  L1 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[37459]
+── Layer 2 ──
+  L2 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[2320]
+  L2 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[121336]
+  L2 k (post-rope)             PASS  max_abs_diff=4.750e-8 at[88107]
+  L2 v                         PASS  max_abs_diff=3.725e-8 at[123907]
+  L2 attn                      PASS  max_abs_diff=1.863e-8 at[99]
+  L2 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[202]
+  L2 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[17623]
+  L2 g (w1)                    PASS  max_abs_diff=5.215e-8 at[347455]
+  L2 u (w3)                    PASS  max_abs_diff=3.912e-8 at[242819]
+  L2 gate (swiglu)             PASS  max_abs_diff=5.821e-10 at[50985]
+── Layer 3 ──
+  L3 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[19495]
+  L3 q (post-rope)             PASS  max_abs_diff=3.539e-8 at[28807]
+  L3 k (post-rope)             PASS  max_abs_diff=4.191e-8 at[120555]
+  L3 v                         PASS  max_abs_diff=4.098e-8 at[126804]
+  L3 attn                      PASS  max_abs_diff=2.421e-8 at[202]
+  L3 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[1986]
+  L3 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[7160]
+  L3 g (w1)                    PASS  max_abs_diff=4.843e-8 at[276128]
+  L3 u (w3)                    PASS  max_abs_diff=5.215e-8 at[243665]
+  L3 gate (swiglu)             PASS  max_abs_diff=6.112e-10 at[277665]
+── Layer 4 ──
+  L4 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[7160]
+  L4 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[105451]
+  L4 k (post-rope)             PASS  max_abs_diff=5.029e-8 at[127083]
+  L4 v                         PASS  max_abs_diff=4.284e-8 at[63650]
+  L4 attn                      PASS  max_abs_diff=2.421e-8 at[71]
+  L4 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[1060]
+  L4 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[24893]
+  L4 g (w1)                    PASS  max_abs_diff=4.470e-8 at[228229]
+  L4 u (w3)                    PASS  max_abs_diff=5.215e-8 at[222389]
+  L4 gate (swiglu)             PASS  max_abs_diff=5.675e-10 at[372090]
+── Layer 5 ──
+  L5 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[213]
+  L5 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[109585]
+  L5 k (post-rope)             PASS  max_abs_diff=3.632e-8 at[125395]
+  L5 v                         PASS  max_abs_diff=3.725e-8 at[31424]
+  L5 attn                      PASS  max_abs_diff=1.863e-8 at[386]
+  L5 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[1060]
+  L5 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[24893]
+  L5 g (w1)                    PASS  max_abs_diff=4.284e-8 at[520662]
+  L5 u (w3)                    PASS  max_abs_diff=4.098e-8 at[391989]
+  L5 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[22432]
+── Layer 6 ──
+  L6 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[1986]
+  L6 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[8966]
+  L6 k (post-rope)             PASS  max_abs_diff=4.284e-8 at[14160]
+  L6 v                         PASS  max_abs_diff=4.470e-8 at[8653]
+  L6 attn                      PASS  max_abs_diff=2.375e-8 at[391]
+  L6 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[162]
+  L6 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[2557]
+  L6 g (w1)                    PASS  max_abs_diff=5.588e-8 at[275112]
+  L6 u (w3)                    PASS  max_abs_diff=5.215e-8 at[449615]
+  L6 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[107925]
+── Layer 7 ──
+  L7 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[1986]
+  L7 q (post-rope)             PASS  max_abs_diff=4.098e-8 at[103115]
+  L7 k (post-rope)             PASS  max_abs_diff=4.098e-8 at[21524]
+  L7 v                         PASS  max_abs_diff=3.725e-8 at[4861]
+  L7 attn                      PASS  max_abs_diff=2.328e-8 at[366]
+  L7 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[81]
+  L7 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[30710]
+  L7 g (w1)                    PASS  max_abs_diff=4.098e-8 at[192011]
+  L7 u (w3)                    PASS  max_abs_diff=4.098e-8 at[101577]
+  L7 gate (swiglu)             PASS  max_abs_diff=7.276e-10 at[43818]
+── Layer 8 ──
+  L8 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[1822]
+  L8 q (post-rope)             PASS  max_abs_diff=4.284e-8 at[106667]
+  L8 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[30135]
+  L8 v                         PASS  max_abs_diff=4.470e-8 at[127358]
+  L8 attn                      PASS  max_abs_diff=1.863e-8 at[81]
+  L8 xm (attn+skip)            PASS  max_abs_diff=4.657e-10 at[281]
+  L8 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[39896]
+  L8 g (w1)                    PASS  max_abs_diff=4.098e-8 at[171473]
+  L8 u (w3)                    PASS  max_abs_diff=4.098e-8 at[134265]
+  L8 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[353054]
+── Layer 9 ──
+  L9 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[281]
+  L9 q (post-rope)             PASS  max_abs_diff=4.098e-8 at[102877]
+  L9 k (post-rope)             PASS  max_abs_diff=3.981e-8 at[88747]
+  L9 v                         PASS  max_abs_diff=4.470e-8 at[33939]
+  L9 attn                      PASS  max_abs_diff=2.235e-8 at[391]
+  L9 xm (attn+skip)            PASS  max_abs_diff=4.657e-10 at[281]
+  L9 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[3518]
+  L9 g (w1)                    PASS  max_abs_diff=5.215e-8 at[212771]
+  L9 u (w3)                    PASS  max_abs_diff=4.843e-8 at[62766]
+  L9 gate (swiglu)             PASS  max_abs_diff=5.530e-10 at[453277]
+── Layer 10 ──
+  L10 n1 (rms1)                PASS  max_abs_diff=4.172e-7 at[2069]
+  L10 q (post-rope)            PASS  max_abs_diff=4.284e-8 at[112267]
+  L10 k (post-rope)            PASS  max_abs_diff=3.539e-8 at[102603]
+  L10 v                        PASS  max_abs_diff=4.284e-8 at[58434]
+  L10 attn                     PASS  max_abs_diff=2.049e-8 at[433]
+  L10 xm (attn+skip)           PASS  max_abs_diff=4.657e-10 at[281]
+  L10 n2 (rms2)                PASS  max_abs_diff=4.768e-7 at[3518]
+  L10 g (w1)                   PASS  max_abs_diff=4.098e-8 at[356535]
+  L10 u (w3)                   PASS  max_abs_diff=4.470e-8 at[365442]
+  L10 gate (swiglu)            PASS  max_abs_diff=6.985e-10 at[268475]
+── Layer 11 ──
+  L11 n1 (rms1)                PASS  max_abs_diff=4.768e-7 at[7680]
+  L11 q (post-rope)            PASS  max_abs_diff=4.563e-8 at[102155]
+  L11 k (post-rope)            PASS  max_abs_diff=4.098e-8 at[126795]
+  L11 v                        PASS  max_abs_diff=3.539e-8 at[69623]
+  L11 attn                     PASS  max_abs_diff=2.794e-8 at[267]
+  L11 xm (attn+skip)           PASS  max_abs_diff=5.821e-10 at[281]
+  L11 n2 (rms2)                PASS  max_abs_diff=5.960e-7 at[3576]
+  L11 g (w1)                   PASS  max_abs_diff=5.588e-8 at[475093]
+  L11 u (w3)                   PASS  max_abs_diff=4.470e-8 at[59121]
+  L11 gate (swiglu)            PASS  max_abs_diff=4.948e-10 at[295459]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=4.768e-7 at[281]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.980e-8 at[242294]  (prefix 4080000 of cpu=4080000 gpu=4096000)
+  cpu_loss (next-token, ln)      = 9.682301   (expect ~ln(VOCAB)≈9.6803)
+  cpu_loss (identity, ln)        = 9.681109
+  cpu_loss (next-token, ln2*ln)  = 6.723476
+  gpu_loss (live engine)         = 9.682302
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 1.192e-3  |gpu-cpu_lse| = 2.959e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658318848  1436917760 25669296128     5287936  7034638336 32221401088
+Swap:              0           0           0
+
+
+[exit 0]
+$ nvidia-smi
+Tue Oct 20 22:03:54 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   54C    P0             30W /   70W |      13MiB /  15360MiB |     15%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   39C    P8             12W /   70W |       3MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+[exit 0]
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658318848  1447395328 25658781696     5296128  7034683392 32210923520
+Swap:              0           0           0
+
+
+[exit 0]
+$ cd /root/t4_ascent && ATLAS_GRADCHECK=1 ATLAS_GC_SEG=16 ATLAS_SHARD=/kaggle/input/datasets/amadiisdore/atlas-domain-v11/mixed_train.shard.bin LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14796
+GRADCHECK segment_len 16 (SEQ=256) p=15
+gc_loss_gpu 9.6833057  gc_loss_oracle_f64 9.6833059  abs_diff 2.076e-7
+── A. dlogits identity =(softmax - onehot)/n ──
+  max |sum_row dlogits|      = 2.105e-7  (must be ~0)
+  max |dlogits - host calc|  = 1.683e-11  (rows 0..4)
+  rows with != 1 negative    = 0
+  GATE_A PASS
+── B. finite-difference probe (eps=1e-3, f64 oracle) ──
+  embed grad rows 14 == distinct input tokens 14 : PASS
+  embed       i=  195063 w=-8.59722e-4 analytic=+1.38535e-1 cpu_fd=+1.38445e-1 rel=6.49e-4 gpu_fd=+1.38283e-1
+  embed       i=  194748 w=+7.66821e-4 analytic=+1.30112e-1 cpu_fd=+1.30029e-1 rel=6.39e-4 gpu_fd=+1.30653e-1
+  embed       i=  194998 w=-2.69920e-4 analytic=-1.26537e-1 cpu_fd=-1.26458e-1 rel=6.30e-4 gpu_fd=-1.26362e-1
+  L0.rms1     i=     419 w=+1.00000e0 analytic=-1.61273e-5 cpu_fd=-1.61275e-5 rel=1.69e-5 gpu_fd=+0.00000e0
+  L0.rms1     i=     440 w=+1.00000e0 analytic=+1.52865e-5 cpu_fd=+1.52868e-5 rel=1.71e-5 gpu_fd=+4.76837e-4
+  checks 39  gradable 39 (min 20)  over-threshold 0  worst_rel 6.49e-4
+  GATE_B PASS
+── C. AdamW unit test (t=1 => m_hat=g, v_hat=g^2) ──
+  elements checked 512  rel err: m=0.00e0 v=0.00e0 w=0.00e0
+  GATE_C PASS
+  grad_norm 4.986558  clip scale got 0.200539 expected 0.200539
+  GATE_C2 PASS
+GRADCHECK_VERDICT: GREEN_LIGHT
+  GATE_A + GATE_B + GATE_C + GATE_C2 all PASS — the error signal flowing
+  backward is verified as true as the signal flowing forward.
+GRADCHECK_OK
+T4_ASCENT_OK
+
+
+[exit 0]
+$ GRADCHECK rc=0
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14796
+GRADCHECK segment_len 16 (SEQ=256) p=15
+gc_loss_gpu 9.6833057  gc_loss_oracle_f64 9.6833059  abs_diff 2.076e-7
+── A. dlogits identity =(softmax - onehot)/n ──
+  max |sum_row dlogits|      = 2.105e-7  (must be ~0)
+  max |dlogits - host calc|  = 1.683e-11  (rows 0..4)
+  rows with != 1 negative    = 0
+  GATE_A PASS
+── B. finite-difference probe (eps=1e-3, f64 oracle) ──
+  embed grad rows 14 == distinct input tokens 14 : PASS
+  embed       i=  195063 w=-8.59722e-4 analytic=+1.38535e-1 cpu_fd=+1.38445e-1 rel=6.49e-4 gpu_fd=+1.38283e-1
+  embed       i=  194748 w=+7.66821e-4 analytic=+1.30112e-1 cpu_fd=+1.30029e-1 rel=6.39e-4 gpu_fd=+1.30653e-1
+  embed       i=  194998 w=-2.69920e-4 analytic=-1.26537e-1 cpu_fd=-1.26458e-1 rel=6.30e-4 gpu_fd=-1.26362e-1
+  L0.rms1     i=     419 w=+1.00000e0 analytic=-1.61273e-5 cpu_fd=-1.61275e-5 rel=1.69e-5 gpu_fd=+0.00000e0
+  L0.rms1     i=     440 w=+1.00000e0 analytic=+1.52865e-5 cpu_fd=+1.52868e-5 rel=1.71e-5 gpu_fd=+4.76837e-4
+  checks 39  gradable 39 (min 20)  over-threshold 0  worst_rel 6.49e-4
+  GATE_B PASS
+── C. AdamW unit test (t=1 => m_hat=g, v_hat=g^2) ──
+  elements checked 512  rel err: m=0.00e0 v=0.00e0 w=0.00e0
+  GATE_C PASS
+  grad_norm 4.986558  clip scale got 0.200539 expected 0.200539
+  GATE_C2 PASS
+GRADCHECK_VERDICT: GREEN_LIGHT
+  GATE_A + GATE_B + GATE_C + GATE_C2 all PASS — the error signal flowing
+  backward is verified as true as the signal flowing forward.
+GRADCHECK_OK
+T4_ASCENT_OK
+
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658318848  1169809408 25933594624     2064384  7034228736 32488509440
+Swap:              0           0           0
+
+
+[exit 0]
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658318848  1169809408 25933594624     2064384  7034228736 32488509440
+Swap:              0           0           0
+
+
+[exit 0]
+$ cd /root/t4_ascent && ATLAS_SHARD=/kaggle/input/datasets/amadiisdore/atlas-domain-v11/mixed_train.shard.bin ATLAS_STEPS=600 ATLAS_MAX_MINUTES=120 ATLAS_CKPT=/kaggle/working/atlas_ckpt.bin ATLAS_RESUME= ATLAS_LOG_EVERY=50 ATLAS_CKPT_EVERY=1000 ATLAS_VAL_EVERY=250 ATLAS_VAL_SEGS=16 ATLAS_LR=3e-4 ATLAS_WARMUP=200 ATLAS_TOTAL=250000 ATLAS_BATCH=32 LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+shard_tokens 59629597
+model_params 66728448
+cpu_reference_loss 9.682301
+engine_upload_ms 464
+vram_free_after_upload_mb 13610
+gpu_loss_step0 9.682302 abs_diff_vs_cpu 0.000001
+LOSS_PARITY_OK diff=0.000001
+training_steps 600 from_step 0 lr 0.0003 warmup 200 total 250000 beta2 0.98 wd 0.1 clip 1 batch 32
+data segments_per_epoch 232913 tokens_per_epoch 59625728 shard_tokens 59629597 val_segments 16 val_tokens 3869
+ckpt_path /kaggle/working/atlas_ckpt.bin every 1000 max_minutes 120
+val step 0 loss 9.680403 pre_training
+epoch 0 begins at step 0
+step 0 epoch 0 loss 9.680313 lr 1.500e-6 grad_norm 8.5011 ms 23114 tokps 353 batch 32 vram_mb 1341 elapsed_min 0
+step 50 epoch 0 loss 9.013713 lr 7.650e-5 grad_norm 21.4932 ms 23108 tokps 353 batch 32 vram_mb 1341 elapsed_min 19
+step 100 epoch 0 loss 8.362331 lr 1.515e-4 grad_norm 11.9184 ms 23110 tokps 353 batch 32 vram_mb 1341 elapsed_min 38
+step 150 epoch 0 loss 8.251484 lr 2.265e-4 grad_norm 48.4048 ms 23120 tokps 353 batch 32 vram_mb 1341 elapsed_min 58
+step 200 epoch 0 loss 8.235610 lr 3.000e-4 grad_norm 42.4668 ms 23130 tokps 353 batch 32 vram_mb 1341 elapsed_min 77
+val step 249 loss 7.996537
+step 250 epoch 0 loss 8.092825 lr 3.000e-4 grad_norm 20.7160 ms 23122 tokps 353 batch 32 vram_mb 1341 elapsed_min 96
+step 300 epoch 0 loss 7.954447 lr 3.000e-4 grad_norm 15.9295 ms 23124 tokps 353 batch 32 vram_mb 1341 elapsed_min 116
+TIME_BUDGET_REACHED after 312 steps (120 min)
+CKPT_WRITTEN step 312 path /kaggle/working/atlas_ckpt.bin bytes 800741376
+train_wall_ms 7217672
+vram_used_after_training_mb 1341
+time_per_step_mean_ms 23123
+time_per_step_last_ms 23121
+speedup_vs_haswell ~18.855684815984084x (Haswell ~436000 ms/step, batch 4)
+steps_ran 312
+loss_first 9.680313 loss_last 7.828445 loss_best 7.707199
+loss_delta -1.851868
+grad_norm_max 11656.1416
+nonfinite_losses 0
+stopped_early true
+ckpt_path /kaggle/working/atlas_ckpt.bin ckpt_bytes 800741376
+final_step 312
+T4_TRAIN_OK
+T4_ASCENT_OK
+[exit 0]
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658318848  1236672512 25041502208     2187264  7859593216 32421646336
+Swap:              0           0           0
+
+
+[exit 0]
+$ nvidia-smi
+Wed Oct 21 00:05:08 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   76C    P0             46W /   70W |       0MiB /  15360MiB |     14%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   41C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+[exit 0]

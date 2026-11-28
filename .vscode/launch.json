@@ -1,0 +1,53 @@
+{
+  // ── Atlas — debug configurations (crate-folder copy) ────────────────────────
+  // Rust debugging needs the **CodeLLDB** extension (vadimcn.vscode-lldb) on
+  // Windows. Without it the `lldb` configs will not appear; the server one still runs.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug the C0 enforcement chain",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": ["test", "--no-run", "--all-targets"],
+        "filter": { "name": "atlas-engine", "kind": "bin" }
+      },
+      "args": ["chain_tests", "--nocapture"],
+      "cwd": "${workspaceFolder}",
+      "env": { "RUST_LOG": "atlas_engine=debug" }
+    },
+    {
+      "name": "Debug the whole test suite",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": ["test", "--no-run", "--all-targets"],
+        "filter": { "name": "atlas-engine", "kind": "bin" }
+      },
+      "args": ["--nocapture"],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Run server (no debugger)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "cargo",
+      "runtimeArgs": ["run", "--bin", "atlas-engine"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "RUST_LOG": "atlas_engine=info" },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "name": "Talk to ATLAS (terminal, no debugger)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "cargo",
+      "runtimeArgs": ["run", "--bin", "atlas-engine", "--", "--chat"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "RUST_LOG": "atlas_engine=warn" },
+      "problemMatcher": ["$rustc"]
+    }
+  ]
+}

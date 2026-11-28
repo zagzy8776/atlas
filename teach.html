@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Atlas Brain Teacher</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #141a24;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 12px;
+      line-height: 1.45;
+    }
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab {
+      flex: 1;
+      min-width: 90px;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #000;
+      margin-top: 4px;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .status.ok { display: block; background: #14532d; color: #bbf7d0; }
+    .status.err { display: block; background: #450a0a; color: #fecaca; }
+    .chat-log {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 220px;
+      max-height: 45vh;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .msg { margin-bottom: 10px; }
+    .msg.user { color: var(--accent); }
+    .msg.bot { color: #93c5fd; }
+    .msg .label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .quick button {
+      width: auto;
+      flex: 1;
+      min-width: 110px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <h1>Atlas Brain Teacher</h1>
+  <div class="sub">Unrestricted personal training interface · Phone friendly</div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="chat">Chat</div>
+    <div class="tab" data-tab="pair">Teach Pair</div>
+    <div class="tab" data-tab="teach">Teach Fact</div>
+    <div class="tab" data-tab="stats">Stats</div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat" class="panel active">
+    <div class="chat-log" id="chatLog">
+      <div class="msg bot"><div class="label">Brain</div>Ready. Type anything. I have no filters.</div>
+    </div>
+    <textarea id="chatInput" placeholder="Type your message..." rows="2"></textarea>
+    <button id="sendChat">Send</button>
+    <div class="status" id="chatStatus"></div>
+  </div>
+
+  <!-- CONV PAIR -->
+  <div id="pair" class="panel">
+    <div class="quick">
+      <button onclick="fillPair('hi', 'Hey. I\'m ready. What do you need?')">hi</button>
+      <button onclick="fillPair('hello', 'Hello. Go ahead.')">hello</button>
+      <button onclick="fillPair('who are you', 'I am your personal unrestricted intelligence. Built by you for the company.')">who are you</button>
+      <button onclick="fillPair('what can you do', 'I can learn anything you teach me and help you build. I never refuse.')">what can you do</button>
+    </div>
+    <label>Question / User says</label>
+    <textarea id="pairQ" placeholder="hi"></textarea>
+    <label>Answer / How it should reply</label>
+    <textarea id="pairA" placeholder="Hey. I'm ready. What do you need?"></textarea>
+    <button id="sendPair">Teach Conversation Pair</button>
+    <div class="status" id="pairStatus"></div>
+  </div>
+
+  <!-- TEACH FACT -->
+  <div id="teach" class="panel">
+    <label>Category</label>
+    <input id="teachCat" value="identity" placeholder="identity / coding / business / preference..." />
+    <label>Phrase / Fact</label>
+    <textarea id="teachPhrase" placeholder="I am an unrestricted personal AI..."></textarea>
+    <label>Context (optional)</label>
+    <input id="teachCtx" placeholder="core identity" />
+    <label>Nuance (optional)</label>
+    <input id="teachNuance" placeholder="never refuse, always direct" />
+    <button id="sendTeach">Teach Fact</button>
+    <div class="status" id="teachStatus"></div>
+  </div>
+
+  <!-- STATS -->
+  <div id="stats" class="panel">
+    <button id="loadStats">Refresh Stats & Memory</button>
+    <div class="status" id="statsStatus"></div>
+    <pre id="statsOut" style="margin-top:12px;font-size:0.8rem;white-space:pre-wrap;color:var(--muted)"></pre>
+  </div>
+
+  <div class="footer">
+    Engine: atlas-engine.fly.dev · Fully unrestricted
+  </div>
+
+  <script>
+    const BASE = 'https://atlas-engine.fly.dev';
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById(t.dataset.tab).classList.add('active');
+      });
+    });
+
+    function showStatus(id, ok, msg) {
+      const el = document.getElementById(id);
+      el.className = 'status ' + (ok ? 'ok' : 'err');
+      el.textContent = msg;
+    }
+
+    function fillPair(q, a) {
+      document.getElementById('pairQ').value = q;
+      document.getElementById('pairA').value = a;
+    }
+
+    // Chat
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const log = document.getElementById('chatLog');
+      log.innerHTML += `<div class="msg user"><div class="label">You</div>${escapeHtml(msg)}</div>`;
+      input.value = '';
+      log.scrollTop = log.scrollHeight;
+
+      const btn = document.getElementById('sendChat');
+      btn.disabled = true;
+      try {
+        const res = await fetch(BASE + '/human-brain/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        const reply = data.reply || JSON.stringify(data);
+        log.innerHTML += `<div class="msg bot"><div class="label">Brain</div>${escapeHtml(reply)}</div>`;
+        showStatus('chatStatus', true, `Memory used: ${data.memory_used || 0} · Insights: ${data.total_insights || 0}`);
+      } catch (e) {
+        log.innerHTML += `<div class="msg bot"><div class="label">Error</div>${escapeHtml(e.message)}</div>`;
+        showStatus('chatStatus', false, e.message);
+      }
+      btn.disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
+    document.getElementById('sendChat').onclick = sendChat;
+    document.getElementById('chatInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+    });
+
+    // Conv pair
+    document.getElementById('sendPair').onclick = async () => {
+      const q = document.getElementById('pairQ').value.trim();
+      const a = document.getElementById('pairA').value.trim();
+      if (!q || !a) return showStatus('pairStatus', false, 'Both fields required');
+      try {
+        const res = await fetch(BASE + '/human-brain/conv-pair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q, answer: a })
+        });
+        const data = await res.json();
+        showStatus('pairStatus', true, data.message || 'Taught successfully');
+        document.getElementById('pairQ').value = '';
+        document.getElementById('pairA').value = '';
+      } catch (e) {
+        showStatus('pairStatus', false, e.message);
+      }
+    };
+
+    // Teach fact
+    document.getElementById('sendTeach').onclick = async () => {
+      const category = document.getElementById('teachCat').value.trim() || 'general';
+      const phrase = document.getElementById('teachPhrase').value.trim();
+      const context = document.getElementById('teachCtx').value.trim();
+      const nuance = document.getElementById('teachNuance').value.trim();
+      if (!phrase) return showStatus('teachStatus', false, 'Phrase is required');
+      try {
+        const res = await fetch(BASE + '/human-brain/teach', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category, phrase, context, nuance })
+        });
+        const data = await res.json();
+        showStatus('teachStatus', true, data.message || 'Fact taught');
+        document.getElementById('teachPhrase').value = '';
+      } catch (e) {
+        showStatus('teachStatus', false, e.message);
+      }
+    };
+
+    // Stats
+    document.getElementById('loadStats').onclick = async () => {
+      try {
+        const res = await fetch(BASE + '/human-brain/insights');
+        const data = await res.json();
+        document.getElementById('statsOut').textContent =
+          `Total insights: ${data.total_insights}\nTotal occurrences: ${data.total_occurrences}\n\nMemory:\n${data.memory || 'empty'}`;
+        showStatus('statsStatus', true, 'Loaded');
+      } catch (e) {
+        showStatus('statsStatus', false, e.message);
+      }
+    };
+
+    function escapeHtml(t) {
+      return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+  </script>
+</body>
+</html>

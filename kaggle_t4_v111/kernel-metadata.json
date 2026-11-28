@@ -1,0 +1,15 @@
+{
+  "id": "amadiisdore/atlas-t4-v111-batch-ascent",
+  "title": "Atlas T4 v111 Batch Ascent",
+  "code_file": "ascent.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "amadiisdore/atlas-domain-v11"
+  ],
+  "competition_sources": [],
+  "model_sources": []
+}

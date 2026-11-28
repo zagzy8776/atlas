@@ -1,0 +1,100 @@
+{"prompt":"addition: | 11 + 6 = 17 | 13 + 4","response":"4 = 57 | 45 + 12 = 57 | 5 + 2 = 7"}
+{"prompt":"addition: | 41 + 26 = 67 | 49 + 4","response":"= 53 | 39 + 26 = 65 | 43 + 6 = 49"}
+{"prompt":"addition: | 49 + 50 = 99 | 47 + 32","response":"= 79 | 25 + 34 = 59 | 23 + 2 = 25"}
+{"prompt":"addition: | 21 + 4 = 25 | 7 + 6 =","response":"13 | 25 + 48 = 73 | 39 + 46 = 85"}
+{"prompt":"addition: | 19 + 12 = 31 | 11 + 40","response":"= 51 | 47 + 30 = 77 | 13 + 2 = 15"}
+{"prompt":"addition: | 31 + 28 = 59 | 45 + 40","response":"= 85 | 19 + 28 = 47 | 13 + 22 = 35"}
+{"prompt":"addition: | 21 + 46 = 67 | 29 + 42","response":"= 71 | 23 + 10 = 33 | 13 + 6 = 19"}
+{"prompt":"addition: | 15 + 8 = 23 | 7 + 22","response":"= 29 | 3 + 44 = 47 | 3 + 34 = 37"}
+{"prompt":"addition: | 33 + 16 = 49 | 3 + 2","response":"8 = 31 | 47 + 6 = 53 | 1 + 4 = 5"}
+{"prompt":"addition: | 23 + 20 = 43 | 33 + 5","response":"0 = 83 | 7 + 46 = 53 | 7 + 32 = 39"}
+{"prompt":"addition: | 35 + 50 = 85 | 27 +","response":"6 = 33 | 5 + 34 = 39 | 7 + 4 = 11"}
+{"prompt":"addition: | 19 + 30 = 49 | 11 + 6","response":"= 17 | 33 + 30 = 63 | 19 + 28 = 47"}
+{"prompt":"addition: | 25 + 28 = 53 | 3 + 3","response":"8 = 41 | 3 + 4 = 7 | 33 + 32 = 65"}
+{"prompt":"addition: | 19 + 30 = 49 | 1 + 40","response":"= 41 | 47 + 26 = 73 | 45 + 38 = 83"}
+{"prompt":"addition: | 41 + 42 = 83 | 35 + 1","response":"4 = 49 | 9 + 6 = 15 | 35 + 30 = 65"}
+{"prompt":"addition: | 21 + 40 = 61 | 7 + 30","response":"= 37 | 5 + 28 = 33 | 7 + 50 = 57"}
+{"prompt":"addition: | 13 + 48 = 61 | 13 + 2","response":"2 = 35 | 11 + 34 = 45 | 1 + 4 = 5"}
+{"prompt":"addition: | 37 + 44 = 81 | 19 + 42","response":"= 61 | 13 + 48 = 61 | 11 + 44 = 55"}
+{"prompt":"addition: | 49 + 4 = 53 | 41 + 26","response":"= 67 | 9 + 38 = 47 | 15 + 10 = 25"}
+{"prompt":"addition: | 45 + 32 = 77 | 9 + 26","response":"= 35 | 23 + 50 = 73 | 11 + 36 = 47"}
+{"prompt":"addition: | 45 + 6 = 51 | 1 + 24","response":"= 25 | 1 + 10 = 11 | 17 + 26 = 43"}
+{"prompt":"addition: | 27 + 42 = 69 | 29 + 30","response":"= 59 | 19 + 46 = 65 | 45 + 24 = 69"}
+{"prompt":"addition: | 13 + 38 = 51 | 45 + 34","response":"= 79 | 33 + 12 = 45 | 7 + 16 = 23"}
+{"prompt":"addition: | 1 + 8 = 9 | 9 + 14 =","response":"23 | 35 + 50 = 85 | 31 + 16 = 47"}
+{"prompt":"addition: | 19 + 24 = 43 | 33 + 28","response":"= 61 | 43 + 44 = 87 | 13 + 22 = 35"}
+{"prompt":"addition: | 49 + 46 = 95 | 11 + 10","response":"= 21 | 31 + 18 = 49 | 37 + 44 = 81"}
+{"prompt":"addition: | 25 + 46 = 71 | 1 + 4","response":"= 5 | 15 + 38 = 53 | 35 + 6 = 41"}
+{"prompt":"addition: | 21 + 32 = 53 | 9 + 14","response":"= 23 | 35 + 8 = 43 | 49 + 16 = 65"}
+{"prompt":"addition: | 31 + 8 = 39 | 3 + 14","response":"= 17 | 7 + 6 = 13 | 49 + 42 = 91"}
+{"prompt":"addition: | 31 + 50 = 81 | 7 + 38","response":"= 45 | 19 + 34 = 53 | 19 + 44 = 63"}
+{"prompt":"addition: | 15 + 40 = 55 | 31 + 20","response":"= 51 | 19 + 20 = 39 | 21 + 6 = 27"}
+{"prompt":"addition: | 25 + 28 = 53 | 47 + 18","response":"= 65 | 11 + 14 = 25 | 25 + 22 = 47"}
+{"prompt":"addition: | 19 + 50 = 69 | 43 + 10","response":"= 53 | 37 + 46 = 83 | 27 + 36 = 63"}
+{"prompt":"addition: | 7 + 6 = 13 | 11 + 18","response":"= 29 | 47 + 12 = 59 | 33 + 30 = 63"}
+{"prompt":"addition: | 11 + 28 = 39 | 23 + 36","response":"= 59 | 43 + 26 = 69 | 47 + 34 = 81"}
+{"prompt":"addition: | 7 + 18 = 25 | 17 + 8","response":"= 25 | 9 + 10 = 19 | 19 + 16 = 35"}
+{"prompt":"addition: | 29 + 2 = 31 | 5 + 18","response":"= 23 | 33 + 8 = 41 | 15 + 26 = 41"}
+{"prompt":"addition: | 39 + 24 = 63 | 25 + 18","response":"= 43 | 27 + 42 = 69 | 33 + 50 = 83"}
+{"prompt":"addition: | 3 + 16 = 19 | 41 + 14","response":"= 55 | 37 + 18 = 55 | 21 + 22 = 43"}
+{"prompt":"addition: | 13 + 10 = 23 | 49 + 12","response":"= 61 | 7 + 38 = 45 | 41 + 50 = 91"}
+{"prompt":"addition: | 37 + 12 = 49 | 35 + 10","response":"= 45 | 39 + 46 = 85 | 29 + 16 = 45"}
+{"prompt":"addition: | 29 + 12 = 41 | 29 + 5","response":"0 = 79 | 29 + 16 = 45 | 5 + 2 = 7"}
+{"prompt":"addition: | 17 + 40 = 57 | 21 + 2","response":"= 23 | 35 + 42 = 77 | 47 + 8 = 55"}
+{"prompt":"addition: | 23 + 30 = 53 | 11 + 2","response":"6 = 37 | 9 + 44 = 53 | 43 + 4 = 47"}
+{"prompt":"addition: | 9 + 2 = 11 | 31 + 8 =","response":"39 | 27 + 34 = 61 | 27 + 48 = 75"}
+{"prompt":"addition: | 25 + 24 = 49 | 13 + 10","response":"= 23 | 25 + 48 = 73 | 47 + 22 = 69"}
+{"prompt":"addition: | 39 + 22 = 61 | 17 + 8","response":"= 25 | 27 + 10 = 37 | 47 + 14 = 61"}
+{"prompt":"addition: | 43 + 10 = 53 | 17 + 36","response":"= 53 | 21 + 14 = 35 | 25 + 30 = 55"}
+{"prompt":"addition: | 35 + 50 = 85 | 43 + 12","response":"= 55 | 11 + 6 = 17 | 21 + 18 = 39"}
+{"prompt":"addition: | 1 + 2 = 3 | 19 + 44 =","response":"63 | 11 + 26 = 37 | 11 + 22 = 33"}
+{"prompt":"addition: | 7 + 16 = 23 | 3 + 34","response":"= 37 | 47 + 28 = 75 | 29 + 36 = 65"}
+{"prompt":"addition: | 17 + 28 = 45 | 9 + 42","response":"= 51 | 3 + 8 = 11 | 19 + 46 = 65"}
+{"prompt":"addition: | 3 + 34 = 37 | 41 + 32","response":"= 73 | 35 + 32 = 67 | 13 + 42 = 55"}
+{"prompt":"addition: | 15 + 46 = 61 | 39 + 20","response":"= 59 | 45 + 20 = 65 | 49 + 50 = 99"}
+{"prompt":"addition: | 41 + 12 = 53 | 29 + 2","response":"8 = 57 | 37 + 4 = 41 | 5 + 22 = 27"}
+{"prompt":"addition: | 7 + 50 = 57 | 49 + 22","response":"= 71 | 19 + 10 = 29 | 15 + 26 = 41"}
+{"prompt":"addition: | 15 + 2 = 17 | 27 + 50","response":"= 77 | 31 + 36 = 67 | 49 + 36 = 85"}
+{"prompt":"addition: | 39 + 42 = 81 | 23 + 4","response":"6 = 69 | 17 + 8 = 25 | 7 + 42 = 49"}
+{"prompt":"addition: | 9 + 40 = 49 | 35 + 24","response":"= 59 | 33 + 40 = 73 | 5 + 44 = 49"}
+{"prompt":"addition: | 13 + 34 = 47 | 39 + 8","response":"= 47 | 1 + 30 = 31 | 47 + 12 = 59"}
+{"prompt":"addition: | 19 + 18 = 37 | 9 + 4","response":"= 13 | 7 + 12 = 19 | 41 + 24 = 65"}
+{"prompt":"addition: | 9 + 16 = 25 | 5 + 12","response":"= 17 | 47 + 24 = 71 | 21 + 20 = 41"}
+{"prompt":"addition: | 49 + 34 = 83 | 25 + 44","response":"= 69 | 3 + 28 = 31 | 31 + 10 = 41"}
+{"prompt":"addition: | 39 + 48 = 87 | 43 + 40","response":"= 83 | 9 + 46 = 55 | 33 + 46 = 79"}
+{"prompt":"addition: | 37 + 16 = 53 | 33 + 36","response":"= 69 | 29 + 20 = 49 | 25 + 48 = 73"}
+{"prompt":"addition: | 19 + 18 = 37 | 27 + 46","response":"= 73 | 13 + 18 = 31 | 17 + 46 = 63"}
+{"prompt":"addition: | 13 + 18 = 31 | 39 + 3","response":"4 = 73 | 1 + 38 = 39 | 25 + 4 = 29"}
+{"prompt":"addition: | 31 + 10 = 41 | 35 + 20","response":"= 55 | 17 + 16 = 33 | 35 + 50 = 85"}
+{"prompt":"addition: | 27 + 38 = 65 | 19 + 4","response":"= 23 | 43 + 16 = 59 | 49 + 24 = 73"}
+{"prompt":"addition: | 31 + 12 = 43 | 29 + 6","response":"= 35 | 33 + 26 = 59 | 7 + 28 = 35"}
+{"prompt":"addition: | 49 + 30 = 79 | 15 + 42","response":"= 57 | 27 + 28 = 55 | 1 + 10 = 11"}
+{"prompt":"addition: | 25 + 40 = 65 | 23 + 6","response":"= 29 | 35 + 42 = 77 | 43 + 14 = 57"}
+{"prompt":"addition: | 25 + 14 = 39 | 19 + 18","response":"= 37 | 23 + 2 = 25 | 21 + 16 = 37"}
+{"prompt":"addition: | 31 + 34 = 65 | 31 + 22","response":"= 53 | 17 + 48 = 65 | 1 + 20 = 21"}
+{"prompt":"addition: | 23 + 16 = 39 | 33 + 50","response":"= 83 | 19 + 50 = 69 | 45 + 48 = 93"}
+{"prompt":"addition: | 37 + 30 = 67 | 39 + 12","response":"= 51 | 27 + 38 = 65 | 25 + 34 = 59"}
+{"prompt":"addition: | 43 + 28 = 71 | 5 + 14","response":"= 19 | 21 + 38 = 59 | 27 + 40 = 67"}
+{"prompt":"addition: | 33 + 22 = 55 | 35 + 22","response":"= 57 | 35 + 18 = 53 | 23 + 50 = 73"}
+{"prompt":"addition: | 31 + 32 = 63 | 33 + 26","response":"= 59 | 21 + 6 = 27 | 33 + 24 = 57"}
+{"prompt":"addition: | 15 + 14 = 29 | 47 + 48","response":"= 95 | 11 + 48 = 59 | 9 + 50 = 59"}
+{"prompt":"addition: | 45 + 50 = 95 | 1 + 20","response":"= 21 | 25 + 4 = 29 | 37 + 30 = 67"}
+{"prompt":"addition: | 7 + 46 = 53 | 37 + 50","response":"= 87 | 35 + 2 = 37 | 5 + 22 = 27"}
+{"prompt":"addition: | 19 + 8 = 27 | 17 + 28","response":"= 45 | 11 + 14 = 25 | 3 + 42 = 45"}
+{"prompt":"addition: | 21 + 12 = 33 | 39 + 36","response":"= 75 | 25 + 46 = 71 | 13 + 34 = 47"}
+{"prompt":"addition: | 13 + 50 = 63 | 15 + 3","response":"8 = 53 | 47 + 6 = 53 | 5 + 36 = 41"}
+{"prompt":"addition: | 7 + 46 = 53 | 1 + 42","response":"= 43 | 27 + 10 = 37 | 9 + 34 = 43"}
+{"prompt":"addition: | 11 + 12 = 23 | 15 + 48","response":"= 63 | 23 + 28 = 51 | 17 + 6 = 23"}
+{"prompt":"addition: | 1 + 24 = 25 | 19 + 8","response":"= 27 | 15 + 16 = 31 | 21 + 18 = 39"}
+{"prompt":"addition: | 25 + 20 = 45 | 27 + 4","response":"2 = 69 | 7 + 18 = 25 | 9 + 4 = 13"}
+{"prompt":"addition: | 37 + 44 = 81 | 43 + 30","response":"= 73 | 47 + 34 = 81 | 37 + 26 = 63"}
+{"prompt":"addition: | 5 + 22 = 27 | 47 + 20","response":"= 67 | 27 + 42 = 69 | 39 + 2 = 41"}
+{"prompt":"addition: | 35 + 42 = 77 | 17 + 34","response":"= 51 | 19 + 16 = 35 | 1 + 30 = 31"}
+{"prompt":"addition: | 49 + 44 = 93 | 15 + 2","response":"= 17 | 45 + 50 = 95 | 17 + 8 = 25"}
+{"prompt":"addition: | 45 + 38 = 83 | 47 + 20","response":"= 67 | 21 + 46 = 67 | 1 + 12 = 13"}
+{"prompt":"addition: | 3 + 46 = 49 | 19 + 24","response":"= 43 | 43 + 2 = 45 | 39 + 40 = 79"}
+{"prompt":"addition: | 11 + 8 = 19 | 9 + 26","response":"= 35 | 39 + 18 = 57 | 9 + 38 = 47"}
+{"prompt":"addition: | 37 + 16 = 53 | 33 + 2","response":"= 35 | 15 + 36 = 51 | 3 + 18 = 21"}
+{"prompt":"addition: | 33 + 14 = 47 | 33 + 42","response":"= 75 | 43 + 40 = 83 | 29 + 22 = 51"}
+{"prompt":"addition: | 9 + 22 = 31 | 13 + 14","response":"= 27 | 49 + 4 = 53 | 7 + 18 = 25"}
+{"prompt":"addition: | 29 + 34 = 63 | 33 + 50","response":"= 83 | 21 + 46 = 67 | 25 + 30 = 55"}

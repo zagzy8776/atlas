@@ -1,0 +1,25 @@
+# gpu_probe — THE HANDSHAKE.
+#
+# Proves a Rust process can: see the GPU, compile a kernel at runtime via
+# NVRTC, launch it, and verify exact math. Uses cudarc with DYNAMIC LOADING:
+# no CUDA libs needed at build time (they load at runtime), which is the same
+# deployment shape that works inside a Kaggle/Colab kernel.
+#
+# Deliberately NOT a member of the main crate — the Atlas build must never
+# pay compile cost for GPU experiments. Standalone by design.
+[package]
+name = "gpu_probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+cudarc = { version = "0.19", default-features = false, features = [
+    "std",
+    "driver",
+    "nvrtc",
+    "cuda-12010",
+    "fallback-dynamic-loading",
+] }
+
+[profile.release]
+opt-level = 3

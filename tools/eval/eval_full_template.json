@@ -1,0 +1,7 @@
+[
+  {"question": "What is 2+2?", "category": "arithmetic", "expected": "4", "unanswerable": false},
+  {"question": "What is the capital of France?", "category": "factual", "expected": "Paris", "unanswerable": false},
+  {"question": "What color is the sky on a clear day?", "category": "factual", "expected": "blue", "unanswerable": false},
+  {"question": "Is the moon made of cheese?", "category": "factual", "expected": null, "unanswerable": true},
+  {"question": "What is the speed of light in vacuum (approx)?", "category": "factual", "expected": "3e8 m/s", "unanswerable": false}
+]

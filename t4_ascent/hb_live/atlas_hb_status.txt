@@ -1,0 +1,19 @@
+STARTED every=2000 max=24 dataset='amadiisdore/atlas-t4-heartbeat' creds=access_token from /kaggle/input
+CLI 2.0.2 predates the KGAT_ token format — upgrading
+CLI now 2.2.4
+pulse 1 step 2999 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 2 step 5000 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 3 step 7100 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 4 step 9200 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 5 step 11300 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 6 step 13400 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 7 step 15500 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 8 step 17600 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 9 step 19700 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 10 step 21800 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 11 step 23900 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 12 step 25999 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 13 step 27999 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 14 step 30000 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+pulse 15 step 32100 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kaggle.json' Starting upload for file atlas_metrics.jsonl Upload successful: a
+STOPPED

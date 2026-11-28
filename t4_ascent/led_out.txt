@@ -1,0 +1,16 @@
+  ok   chunk 1 is cold (no parent, step_from 0)
+  ok   chunk 1 targets one chunk of steps
+  ok   chunk 1 uses slugs[0]
+  ok   append -> load round-trips
+  ok   chunk 2 resumes at chunk 1's step_to
+  ok   chunk 2 alternates to slugs[1]
+  ok   chunk 2 sources chunk 1's slug (the chain)
+  ok   a broken chain is REFUSED
+  ok   the refused entry was not written
+  ok   a continuous entry is accepted
+  ok   quota sums the rolling window
+  ok   quota excludes entries outside the window
+  ok   journal wrote a row per chunk
+  ok   journal states progress
+------------------------------------------------------------------------------
+14 passed, 0 failed

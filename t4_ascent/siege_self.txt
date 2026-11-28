@@ -1,0 +1,34 @@
+==============================================================================
+SIEGE QUARTERMASTER SELFTEST (offline)
+==============================================================================
+  ok   a healthy cold chunk has no problems
+  ok   ckpt_step comes from CKPT_WRITTEN
+  ok   final_step agrees
+  ok   ckpt_bytes captured
+  ok   train losses captured and falling
+  ok   val_loss_last captured
+  ok   pulses counted
+  boundary: chunk 1 last held-out 5.4 -> this chunk pre-training 5.35 (|Δ| 0.0500, band 0.75)
+  ok   a healthy resumed chunk has no problems
+  ok   pre_training val IS captured as the boundary instrument
+  ok   pre_training is NOT double-counted as a plain val
+  ok   a 0.05 wobble across the boundary is tolerated
+  ok   resuming from the wrong step is a CHAIN BREAK
+  boundary: chunk 1 last held-out 5.4 -> this chunk pre-training 5.35 (|Δ| 0.0500, band 0.75)
+  ok   a resumed chunk without RESUME_PARITY_OK is rejected
+  ok   a chunk with no checkpoint is rejected
+  ok   a chunk that advanced nowhere is rejected
+  ok   chunk 1 that found a checkpoint is rejected (stray mount)
+  ok   a resumed chunk with no checkpoint is rejected (silent restart)
+  boundary: chunk 1 last held-out 5.4 -> this chunk pre-training 9.1 (|Δ| 3.7000, band 0.75)
+  ok   a 3.7 jump in held-out loss across the boundary is rejected
+  ok   final_step disagreeing with the last checkpoint is rejected
+  ok   a chunk that did not report ASCENT_OK is rejected
+  the chunk hit ATLAS_MAX_MINUTES and stopped gracefully (expected for a session-sized chunk)
+  ok   a chunk stopped by ATLAS_MAX_MINUTES is accepted
+  ok   its true end is the checkpoint's step, not the plan's
+  ok   the time-budget flag is recorded
+  ok   a short chunk is chained from its REAL end, not its target
+  ok   the next chunk is on the alternate slug
+------------------------------------------------------------------------------
+25 passed, 0 failed

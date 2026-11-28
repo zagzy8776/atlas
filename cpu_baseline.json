@@ -1,0 +1,68 @@
+{
+  "config": {
+    "vocab_size": 8000,
+    "embed_dim": 512,
+    "hidden_dim": 2048,
+    "seq_len": 256,
+    "num_layers": 12,
+    "num_heads": 8,
+    "batch_size": 4,
+    "steps": 3,
+    "lr": 0.0003,
+    "beta2": 0.98,
+    "warmup_steps": 10,
+    "total_steps": 10,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "val_frac": 0.1,
+    "seed": 7,
+    "eval_every": 0,
+    "val_windows": 512,
+    "checkpoint_path": "checkpoints/cpu_baseline.bin"
+  },
+  "report": {
+    "steps_run": 3,
+    "resumed_from_step": null,
+    "theoretical_start_loss": 8.987196820661973,
+    "first_measured_loss": 8.987861,
+    "final_train_loss": 8.9854965,
+    "final_val_loss": 8.976958,
+    "final_val_perplexity": 7918.5093,
+    "initial_val_loss": 8.985585,
+    "uniform_perplexity": 8000.0,
+    "non_finite_losses": 0,
+    "final_lr": 0.00009,
+    "curve": [
+      [
+        0,
+        8.987861,
+        0.000030000001,
+        0.6090373
+      ],
+      [
+        1,
+        8.987273,
+        0.000060000002,
+        0.6241889
+      ],
+      [
+        2,
+        8.9854965,
+        0.00009,
+        0.62220496
+      ]
+    ],
+    "wall_seconds": 1307.9639,
+    "model_params": 58536448,
+    "evals": []
+  },
+  "gate": {
+    "entropy_floor_token": 0.0,
+    "entropy_floor_equation": 7.824046010856292,
+    "tokens_per_equation": 0.0,
+    "max_operand": 50,
+    "examples_per_doc": 8,
+    "ratio_to_floor": null,
+    "threshold_ratio": 1.1
+  }
+}

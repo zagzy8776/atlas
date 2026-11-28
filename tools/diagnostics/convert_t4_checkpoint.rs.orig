@@ -1,0 +1,373 @@
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::{Read, Write};
+use std::path::Path;
+
+use atlas_engine::neural_network::{BpeTokenizer, TransformerConfig, TransformerLayerWeights, TransformerWeights};
+use rand::Rng;
+use atlas_engine::learning::lifecycle::ArchitectureFingerprint;
+use serde_json;
+
+/// Reads the little-endian f32 array from a byte slice (like the T4 checkpoint does)
+fn bytes_to_f32(b: &[u8]) -> Vec<f32> {
+    b.chunks_exact(4)
+        .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+        .collect()
+}
+
+/// Reads a T4 ATLASGPCKPT1 checkpoint and converts it to local TransformerWeights format.
+/// Skips AdamW moment tensors (only takes weights).
+/// Handles architecture differences: T4 (VOCAB=8000, LAYERS=12, H=2048) → Local (VOCAB=16000, LAYERS=10, H=1536)
+fn convert_t4_checkpoint(t4_path: &Path) -> Result<TransformerWeights, Box<dyn std::error::Error>> {
+     // --- Read and validate T4 checkpoint header ---
+     let mut file = File::open(t4_path)?;
+     let mut header = [0u8; 12]; // ATLASGPCKPT1
+     file.read_exact(&mut header)?;
+     if &header != b"ATLASGPCKPT1" {
+         return Err("Invalid T4 checkpoint magic".into());
+     }
+     
+     let mut ver_buf = [0u8; 4];
+     file.read_exact(&mut ver_buf)?;
+     let ver = u32::from_le_bytes(ver_buf);
+     if ver != 1 {
+         return Err(format!("Unsupported T4 checkpoint version: {}", ver).into());
+     }
+     
+     println!("DEBUG: T4 checkpoint header OK, version {}", ver);
+    // Skip global step (u64) and shard token count (u64)
+    let mut step_buf = [0u8; 8];
+    file.read_exact(&mut step_buf)?;
+    let mut token_buf = [0u8; 8];
+    file.read_exact(&mut token_buf)?;
+    
+    // Read tensor count
+    let mut tensor_count_buf = [0u8; 8];
+    file.read_exact(&mut tensor_count_buf)?;
+    let tensor_count = u64::from_le_bytes(tensor_count_buf) as usize;
+    
+    // --- T4 architecture constants (from the kernel) ---
+    const T4_VOCAB: usize = 8000;
+    const T4_D: usize = 512;
+    const T4_H: usize = 2048;
+    const T4_LAYERS: usize = 12;
+    const T4_HEADS: usize = 8;
+    const T4_HD: usize = 64;
+    const T4_SEQ: usize = 256;
+    
+    // --- Local (production) architecture ---
+    let local_config = TransformerConfig::default(); // vocab=16000, embed=512, hidden=1536, layers=10, heads=8, head_dim=64, seq_len=256
+    let local_vocab = local_config.vocab_size;
+    let local_d = local_config.embed_dim;
+    let local_h = local_config.hidden_dim;
+    let local_layers = local_config.num_layers;
+    let local_heads = local_config.num_heads;
+    let local_head_dim = local_config.head_dim;
+    let local_seq = local_config.seq_len;
+    
+    println!("Converting T4 checkpoint:");
+    println!("  T4: VOCAB={}, D={}, H={}, LAYERS={}, HEADS={}, SEQ={}", 
+             T4_VOCAB, T4_D, T4_H, T4_LAYERS, T4_HEADS, T4_SEQ);
+    println!("  Local: VOCAB={}, D={}, H={}, LAYERS={}, HEADS={}, SEQ={}", 
+             local_vocab, local_d, local_h, local_layers, local_heads, local_seq);
+    
+     // --- Prepare to collect weight tensors in local order ---
+     // We'll store them here, then build the TransformerWeights struct
+     let mut token_embeddings: Vec<f32>;
+     let mut layers = Vec::with_capacity(local_layers);
+     let mut rms_final_weight: Vec<f32>;
+     let mut output_proj: Vec<f32>;
+     let tokenizer = BpeTokenizer::new(); // byte-level, matching production
+    
+     // --- Helper to read a weight tensor (skip m and v moments) ---
+     // Returns the weight vector and advances the file pointer past m and v
+     fn read_weight_tensor(file: &mut File, len: u64) -> Result<Vec<f32>, Box<dyn std::error::Error>> {
+         println!("DEBUG: read_weight_tensor len={}", len);
+         let mut weight_buf = vec![0u8; (len as usize) * 4];
+         file.read_exact(&mut weight_buf)?;
+         let weights = bytes_to_f32(&weight_buf);
+         println!("DEBUG: read_weight_tensor read {} weight bytes", weight_buf.len());
+         
+         // Skip AdamW m and v moments (each same length as weights)
+         let mut skip_buf = vec![0u8; (len as usize) * 4 * 2];
+         file.read_exact(&mut skip_buf)?;
+         println!("DEBUG: read_weight_tensor skipped {} moment bytes", skip_buf.len());
+         
+         Ok(weights)
+     }
+    
+    // --- Read all tensors in T4 order ---
+     // 1. token_embeddings: T4_VOCAB * T4_D
+     let mut tensor_buf = [0u8; 8];
+     file.read_exact(&mut tensor_buf)?;
+     let len = u64::from_le_bytes(tensor_buf) as usize;
+     let expected_len = T4_VOCAB * T4_D;
+     if len != expected_len { return Err(format!("token_embeddings length mismatch: expected {}, got {}", expected_len, len).into()); }
+     let mut token_embeddings_full = read_weight_tensor(&mut file, len as u64)?;
+     let token_embeddings = if T4_VOCAB > local_vocab {
+         token_embeddings_full[..local_vocab * local_d].to_vec()
+     } else if T4_VOCAB < local_vocab {
+         let mut padded = vec![0.0f32; local_vocab * local_d];
+         for v in 0..local_vocab {
+             let src_v = if v < T4_VOCAB { v } else { T4_VOCAB - 1 };
+             let dst_start = v * local_d;
+             let src_start = src_v * local_d;
+             padded[dst_start..dst_start + local_d].copy_from_slice(&token_embeddings_full[src_start..src_start + local_d]);
+         }
+         padded
+     } else {
+         token_embeddings_full
+     };
+    
+    // 2. Layers: for each layer in 0..T4_LAYERS-1
+    // We will only take the first local_layers layers (0..9) and discard the rest
+    let layers_to_take = std::cmp::min(T4_LAYERS, local_layers);
+    for layer_idx in 0..layers_to_take {
+        // Each layer has 9 tensors: rms1, rms2, wq, wk, wv, wo, w1, w3, w2
+        
+         // rms1_weight: T4_D
+         file.read_exact(&mut tensor_buf)?;
+         let len = u64::from_le_bytes(tensor_buf) as usize;
+         println!("DEBUG: layer {} rms1 len from file: {}, expected: {}", layer_idx, len, T4_D);
+         if len != T4_D { return Err(format!("rms1 length mismatch").into()); }
+         let rms1 = read_weight_tensor(&mut file, len as u64)?;
+        
+        // rms2_weight: T4_D
+        file.read_exact(&mut tensor_buf)?;
+        let len = u64::from_le_bytes(tensor_buf) as usize;
+        if len != T4_D { return Err(format!("rms2 length mismatch").into()); }
+        let rms2 = read_weight_tensor(&mut file, len as u64)?;
+        
+         // wq_weight: T4_D * T4_D
+         file.read_exact(&mut tensor_buf)?;
+         let len = u64::from_le_bytes(tensor_buf) as usize;
+         println!("DEBUG: layer {} wq len from file: {}, expected: {}", layer_idx, len, T4_D * T4_D);
+         if len != T4_D * T4_D { return Err(format!("wq length mismatch").into()); }
+         let wq = read_weight_tensor(&mut file, len as u64)?;
+        
+        // wk_weight: T4_D * T4_D
+        file.read_exact(&mut tensor_buf)?;
+        let len = u64::from_le_bytes(tensor_buf) as usize;
+        if len != T4_D * T4_D { return Err(format!("wk length mismatch").into()); }
+        let wk = read_weight_tensor(&mut file, len as u64)?;
+        
+        // wv_weight: T4_D * T4_D
+        file.read_exact(&mut tensor_buf)?;
+        let len = u64::from_le_bytes(tensor_buf) as usize;
+        if len != T4_D * T4_D { return Err(format!("wv length mismatch").into()); }
+        let wv = read_weight_tensor(&mut file, len as u64)?;
+        
+        // wo_weight: T4_D * T4_D
+        file.read_exact(&mut tensor_buf)?;
+        let len = u64::from_le_bytes(tensor_buf) as usize;
+        if len != T4_D * T4_D { return Err(format!("wo length mismatch").into()); }
+        let wo = read_weight_tensor(&mut file, len as u64)?;
+        
+        // w1_weight: T4_D * T4_H
+        file.read_exact(&mut tensor_buf)?;
+        let len = u64::from_le_bytes(tensor_buf) as usize;
+        if len != T4_D * T4_H { return Err(format!("w1 length mismatch").into()); }
+        let w1_full = read_weight_tensor(&mut file, len as u64)?;
+        // Truncate or pad w1 from T4_H=2048 to local_h=1536
+        let w1 = if T4_H > local_h {
+            // Truncate: take first local_h rows
+            w1_full[..local_d * local_h].to_vec()
+        } else {
+            // Pad with zeros: repeat the pattern or zero-pad extra rows
+            let mut w1 = vec![0.0f32; local_d * local_h];
+            for h in 0..local_h {
+                let src_idx = if h < T4_H { h } else { T4_H - 1 };
+                let dst_start = h * local_d;
+                let src_start = src_idx * local_d;
+                w1[dst_start..dst_start + local_d].copy_from_slice(&w1_full[src_start..src_start + local_d]);
+            }
+            w1
+        };
+        
+        // w3_weight: T4_D * T4_H (same shape as w1)
+        file.read_exact(&mut tensor_buf)?;
+        let len = u64::from_le_bytes(tensor_buf) as usize;
+        if len != T4_D * T4_H { return Err(format!("w3 length mismatch").into()); }
+        let w3_full = read_weight_tensor(&mut file, len as u64)?;
+        let w3 = if T4_H > local_h {
+            w3_full[..local_d * local_h].to_vec()
+        } else {
+            let mut w3 = vec![0.0f32; local_d * local_h];
+            for h in 0..local_h {
+                let src_idx = if h < T4_H { h } else { T4_H - 1 };
+                let dst_start = h * local_d;
+                let src_start = src_idx * local_d;
+                w3[dst_start..dst_start + local_d].copy_from_slice(&w3_full[src_start..src_start + local_d]);
+            }
+            w3
+        };
+        
+        // w2_weight: T4_H * T4_D (transpose of w1/w3)
+        file.read_exact(&mut tensor_buf)?;
+        let len = u64::from_le_bytes(tensor_buf) as usize;
+        if len != T4_H * T4_D { return Err(format!("w2 length mismatch").into()); }
+        let w2_full = read_weight_tensor(&mut file, len as u64)?;
+        // w2: [T4_H, T4_D] → we want [local_h, local_d]
+        // This is a matrix transpose + resize: we want to take the top-left local_h x local_d submatrix
+        let w2 = if T4_H > local_h && T4_D > local_d {
+            // Both dimensions larger: take top-left submatrix
+            let mut w2 = vec![0.0f32; local_h * local_d];
+            for h in 0..local_h {
+                for d in 0..local_d {
+                    let src_idx = h * T4_D + d;
+                    let dst_idx = h * local_d + d;
+                    w2[dst_idx] = w2_full[src_idx];
+                }
+            }
+            w2
+        } else if T4_H > local_h {
+            // Only H too large: truncate H, keep full D
+            let mut w2 = vec![0.0f32; local_h * T4_D];
+            for h in 0..local_h {
+                let src_idx = h * T4_D;
+                let dst_idx = h * T4_D;
+                w2[dst_idx] = w2_full[src_idx];
+            }
+            // Then we'll need to handle D dimension mismatch below (but T4_D=local_D=512, so same)
+            w2
+        } else {
+            // H is smaller or equal: pad H, D is same (512)
+            let mut w2 = vec![0.0f32; local_h * T4_D];
+            for h in 0..local_h {
+                let src_idx = if h < T4_H { h } else { T4_H - 1 };
+                let dst_idx = h * T4_D;
+                w2[dst_idx] = w2_full[src_idx];
+            }
+            w2
+        };
+        
+        // Push the layer weights
+        layers.push(TransformerLayerWeights {
+            rms1_weight: rms1,
+            rms2_weight: rms2,
+            wq: wq,
+            wk: wk,
+            wv: wv,
+            wo: wo,
+            w1: w1,
+            w2: w2,
+            w3: w3,
+        });
+    }
+    
+    // If we have fewer T4 layers than needed, pad with initial-weight layers
+    while layers.len() < local_layers {
+        // Create a layer with initial weights (like TransformerWeights::new does)
+        let d = local_d;
+        let h = local_h;
+        let scale = (2.0f32 / d as f32).sqrt() * 0.02f32;
+        let residual_scale = scale / (local_layers as f32).sqrt().max(1.0f32);
+        let mut rng = rand::thread_rng();
+        let mut rand_vec = |size: usize, s: f32| -> Vec<f32> {
+            (0..size).map(|_| rng.gen_range(-s..s)).collect()
+        };
+        layers.push(TransformerLayerWeights {
+            rms1_weight: vec![1.0; d],
+            rms2_weight: vec![1.0; d],
+            wq: rand_vec(d * d, scale),
+            wk: rand_vec(d * d, scale),
+            wv: rand_vec(d * d, scale),
+            wo: rand_vec(d * d, residual_scale),
+            w1: rand_vec(d * h, scale),
+            w2: rand_vec(h * d, residual_scale),
+            w3: rand_vec(d * h, scale),
+        });
+    }
+    
+     // 3. rms_final_weight: T4_D
+     file.read_exact(&mut tensor_buf)?;
+     let len = u64::from_le_bytes(tensor_buf) as usize;
+     println!("DEBUG: rms_final len from file: {}, expected: {}", len, T4_D);
+     if len != T4_D { return Err(format!("rms_final length mismatch").into()); }
+     rms_final_weight = read_weight_tensor(&mut file, len as u64)?;
+    // Truncate/pad to local_d
+    if T4_D > local_d {
+        rms_final_weight = rms_final_weight[..local_d].to_vec();
+    } else if T4_D < local_d {
+        let mut padded = vec![1.0f32; local_d];
+        padded[..T4_D].copy_from_slice(&rms_final_weight);
+        rms_final_weight = padded;
+    }
+    
+     // 4. output_proj: T4_VOCAB * T4_D
+     file.read_exact(&mut tensor_buf)?;
+     let len = u64::from_le_bytes(tensor_buf) as usize;
+     println!("DEBUG: output_proj len from file: {}, expected: {}", len, T4_VOCAB * T4_D);
+     
+     let output_proj = if len == T4_VOCAB * T4_D {
+         // Normal case: read the output_proj weights
+         let mut output_proj_full = read_weight_tensor(&mut file, len as u64)?;
+         // Handle vocab size difference: T4_VOCAB=8000 → local_vocab=16000
+         if T4_VOCAB > local_vocab {
+             output_proj_full[..local_vocab * local_d].to_vec()
+         } else if T4_VOCAB < local_vocab {
+             // Pad with initial noise (or copy first T4_VOCAB rows and repeat?)
+             let mut padded = vec![0.0f32; local_vocab * local_d];
+             for v in 0..local_vocab {
+                 let src_v = if v < T4_VOCAB { v } else { T4_VOCAB - 1 };
+                 let dst_start = v * local_d;
+                 let src_start = src_v * local_d;
+                 padded[dst_start..dst_start + local_d].copy_from_slice(&output_proj_full[src_start..src_start + local_d]);
+             }
+             padded
+         } else {
+             output_proj_full
+         }
+     } else {
+         // WARNING: output_proj size mismatch, generating initial weights
+         println!("WARNING: output_proj size mismatch, generating initial weights");
+         // Generate initial weights for output_proj (similar to TransformerWeights::new)
+         let mut output_proj = Vec::with_capacity(local_vocab * local_d);
+         let mut rng = rand::thread_rng();
+         let scale = (2.0f32 / local_d as f32).sqrt() * 0.02;
+         for _ in 0..(local_vocab * local_d) {
+             output_proj.push(rng.gen_range(-scale..scale));
+         }
+         output_proj
+     };
+
+    
+    // --- Build and return the TransformerWeights ---
+    Ok(TransformerWeights {
+        config: local_config,
+        token_embeddings,
+        layers,
+        rms_final_weight,
+        output_proj,
+        tokenizer,
+    })
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 2 {
+        eprintln!("Usage: {} <t4-checkpoint.bin>", args[0]);
+        std::process::exit(1);
+    }
+    let t4_path = std::path::Path::new(&args[1]);
+    if !t4_path.exists() {
+        eprintln!("Error: File {} does not exist", t4_path.display());
+        std::process::exit(1);
+    }
+    
+    println!("Converting T4 checkpoint: {}", t4_path.display());
+    match convert_t4_checkpoint(t4_path) {
+        Ok(weights) => {
+            let output_path = t4_path.with_extension(".bin");
+            let output_str = output_path.to_string_lossy();
+            match weights.save_to_file(&output_str) {
+                Ok(()) => {
+                    println!("✓ Successfully converted to local format: {}", output_path.display());
+                    println!("  You can now run: cp {} brain_weights.bin", output_path.display());
+                }
+                Err(e) => eprintln!("✗ Failed to save local checkpoint: {}", e),
+            }
+        }
+        Err(e) => eprintln!("✗ Conversion failed: {}", e),
+    }
+}

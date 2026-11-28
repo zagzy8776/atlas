@@ -1,0 +1,1404 @@
+SESSION_PARAMS {"ATLAS_SHARD": "/kaggle/input/datasets/amadiisdore/atlas-t4-slice-2m-v1/wikitext2m.shard.bin", "ATLAS_STEPS": "23415", "ATLAS_TOTAL": "23415", "ATLAS_MAX_MINUTES": "420", "ATLAS_LR": "3e-4", "ATLAS_WARMUP": "200", "ATLAS_VAL_EVERY": "250", "ATLAS_VAL_SEGS": "8", "ATLAS_CKPT_EVERY": "1000", "ATLAS_LOG_EVERY": "100", "ATLAS_SEED": "1337"}
+$ nvidia-smi
+Mon Oct 12 17:44:57 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   61C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   63C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+[exit 0]
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658314752  1100210176 27790213120     1286144  5246750720 32558104576
+Swap:              0           0           0
+
+
+[exit 0]
+$ curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+
+  stable-x86_64-unknown-linux-gnu installed - rustc 1.99.0 (b940084d7 2026-09-28)
+
+
+Rust is installed now. Great!
+
+To get started you may need to restart your current shell.
+This would reload your PATH environment variable to include
+Cargo's bin directory ($HOME/.cargo/bin).
+
+To configure your current shell, you need to source the
+corresponding env file under $HOME/.cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "$HOME/.cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-10-01 for version 1.99.0 (b940084d7 2026-09-28)
+info: downloading 3 components
+info: default toolchain set to stable-x86_64-unknown-linux-gnu
+
+[exit 0]
+$ /root/.cargo/bin/cargo --version
+cargo 1.99.0 (5f94df478 2026-08-27)
+
+
+[exit 0]
+$ cd /root/t4_ascent && /root/.cargo/bin/cargo build --release 2>&1
+    Updating crates.io index
+     Locking 4 packages to highest compatible versions
+ Downloading crates ...
+  Downloaded cfg-if v1.0.5
+  Downloaded libloading v0.9.0
+  Downloaded cudarc v0.19.10
+   Compiling cfg-if v1.0.5
+   Compiling cudarc v0.19.10
+   Compiling libloading v0.9.0
+   Compiling t4_ascent v0.1.0 (/root/t4_ascent)
+warning: variable does not need to be mutable
+    --> src/main.rs:1420:10
+     |
+1420 |     let (mut tensors, _meta) = init_model(1337);
+     |          ----^^^^^^^
+     |          |
+     |          help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `name` and `dev` are never read
+  --> src/main.rs:46:5
+   |
+45 | struct Tensor {
+   |        ------ fields in this struct
+46 |     name: &'static str,
+   |     ^^^^
+47 |     host: Vec<f32>,
+48 |     dev: Option<cudarc::driver::CudaSlice<f32>>,
+   |     ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `sq_partial` and `reduce_sum` are never read
+   --> src/main.rs:742:5
+    |
+728 | struct Kernels {
+    |        ------- fields in this struct
+...
+742 |     sq_partial: CudaFunction,
+    |     ^^^^^^^^^^
+743 |     reduce_sum: CudaFunction,
+    |     ^^^^^^^^^^
+
+warning: associated constants `B1`, `B2`, and `EPS` are never used
+    --> src/main.rs:1304:7
+     |
+ 833 | impl Engine {
+     | ----------- associated constants in this implementation
+...
+1304 | const B1: f32 = 0.9;
+     |       ^^
+1305 | const B2: f32 = 0.98;
+     |       ^^
+1306 | const EPS: f32 = 1e-8;
+     |       ^^^
+
+warning: `t4_ascent` (bin "t4_ascent") generated 4 warnings (run `cargo fix --bin "t4_ascent" -p t4_ascent` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 14.16s
+
+
+[exit 0]
+BUILD_SECS 14 rc=0
+SHARD_PATH /kaggle/input/datasets/amadiisdore/atlas-t4-slice-2m-v1/wikitext2m.shard.bin
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658314752  1235288064 26404265984     1310720  6497579008 32423026688
+Swap:              0           0           0
+
+
+[exit 0]
+$ cd /root/t4_ascent && ATLAS_XRAY=1 ATLAS_SHARD=/kaggle/input/datasets/amadiisdore/atlas-t4-slice-2m-v1/wikitext2m.shard.bin LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_abs_diff=2.384e-7 at[3615]
+  L0 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[105227]
+  L0 k (post-rope)             PASS  max_abs_diff=3.539e-8 at[108523]
+  L0 v                         PASS  max_abs_diff=3.166e-8 at[85490]
+  L0 attn                      PASS  max_abs_diff=2.049e-8 at[128]
+  L0 xm (attn+skip)            PASS  max_abs_diff=1.164e-10 at[9]
+  L0 n2 (rms2)                 PASS  max_abs_diff=2.980e-7 at[95]
+  L0 g (w1)                    PASS  max_abs_diff=4.470e-8 at[415719]
+  L0 u (w3)                    PASS  max_abs_diff=4.470e-8 at[183139]
+  L0 gate (swiglu)             PASS  max_abs_diff=6.985e-10 at[425566]
+── Layer 1 ──
+  L1 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[3789]
+  L1 q (post-rope)             PASS  max_abs_diff=4.843e-8 at[45722]
+  L1 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[99194]
+  L1 v                         PASS  max_abs_diff=4.098e-8 at[73999]
+  L1 attn                      PASS  max_abs_diff=2.049e-8 at[78]
+  L1 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[95]
+  L1 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[7562]
+  L1 g (w1)                    PASS  max_abs_diff=4.470e-8 at[9839]
+  L1 u (w3)                    PASS  max_abs_diff=4.843e-8 at[263403]
+  L1 gate (swiglu)             PASS  max_abs_diff=7.858e-10 at[12891]
+── Layer 2 ──
+  L2 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[926]
+  L2 q (post-rope)             PASS  max_abs_diff=3.539e-8 at[69402]
+  L2 k (post-rope)             PASS  max_abs_diff=4.377e-8 at[121739]
+  L2 v                         PASS  max_abs_diff=3.725e-8 at[4123]
+  L2 attn                      PASS  max_abs_diff=1.863e-8 at[19]
+  L2 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[111]
+  L2 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[8267]
+  L2 g (w1)                    PASS  max_abs_diff=4.470e-8 at[161706]
+  L2 u (w3)                    PASS  max_abs_diff=3.725e-8 at[352839]
+  L2 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[251817]
+── Layer 3 ──
+  L3 n1 (rms1)                 PASS  max_abs_diff=4.172e-7 at[2716]
+  L3 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[99307]
+  L3 k (post-rope)             PASS  max_abs_diff=4.913e-8 at[107787]
+  L3 v                         PASS  max_abs_diff=3.725e-8 at[90674]
+  L3 attn                      PASS  max_abs_diff=2.515e-8 at[309]
+  L3 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[111]
+  L3 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[1216]
+  L3 g (w1)                    PASS  max_abs_diff=4.843e-8 at[504689]
+  L3 u (w3)                    PASS  max_abs_diff=4.098e-8 at[482447]
+  L3 gate (swiglu)             PASS  max_abs_diff=5.530e-10 at[166698]
+── Layer 4 ──
+  L4 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[111]
+  L4 q (post-rope)             PASS  max_abs_diff=3.725e-8 at[67403]
+  L4 k (post-rope)             PASS  max_abs_diff=4.284e-8 at[3426]
+  L4 v                         PASS  max_abs_diff=3.725e-8 at[56841]
+  L4 attn                      PASS  max_abs_diff=2.049e-8 at[12]
+  L4 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[111]
+  L4 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[111]
+  L4 g (w1)                    PASS  max_abs_diff=4.470e-8 at[100290]
+  L4 u (w3)                    PASS  max_abs_diff=5.215e-8 at[431623]
+  L4 gate (swiglu)             PASS  max_abs_diff=5.821e-10 at[19582]
+── Layer 5 ──
+  L5 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[129]
+  L5 q (post-rope)             PASS  max_abs_diff=3.539e-8 at[11922]
+  L5 k (post-rope)             PASS  max_abs_diff=3.539e-8 at[105643]
+  L5 v                         PASS  max_abs_diff=4.098e-8 at[32505]
+  L5 attn                      PASS  max_abs_diff=2.608e-8 at[381]
+  L5 xm (attn+skip)            PASS  max_abs_diff=4.657e-10 at[111]
+  L5 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[111]
+  L5 g (w1)                    PASS  max_abs_diff=4.284e-8 at[38438]
+  L5 u (w3)                    PASS  max_abs_diff=3.725e-8 at[269731]
+  L5 gate (swiglu)             PASS  max_abs_diff=7.276e-10 at[146817]
+── Layer 6 ──
+  L6 n1 (rms1)                 PASS  max_abs_diff=4.172e-7 at[104749]
+  L6 q (post-rope)             PASS  max_abs_diff=4.191e-8 at[68236]
+  L6 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[91755]
+  L6 v                         PASS  max_abs_diff=3.725e-8 at[8119]
+  L6 attn                      PASS  max_abs_diff=2.608e-8 at[462]
+  L6 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L6 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[111]
+  L6 g (w1)                    PASS  max_abs_diff=3.725e-8 at[84450]
+  L6 u (w3)                    PASS  max_abs_diff=4.098e-8 at[175297]
+  L6 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[219771]
+── Layer 7 ──
+  L7 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[111]
+  L7 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[6471]
+  L7 k (post-rope)             PASS  max_abs_diff=4.750e-8 at[108971]
+  L7 v                         PASS  max_abs_diff=4.098e-8 at[87241]
+  L7 attn                      PASS  max_abs_diff=2.794e-8 at[172]
+  L7 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L7 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[111]
+  L7 g (w1)                    PASS  max_abs_diff=4.470e-8 at[437022]
+  L7 u (w3)                    PASS  max_abs_diff=5.215e-8 at[311158]
+  L7 gate (swiglu)             PASS  max_abs_diff=4.948e-10 at[80780]
+── Layer 8 ──
+  L8 n1 (rms1)                 PASS  max_abs_diff=5.364e-7 at[111]
+  L8 q (post-rope)             PASS  max_abs_diff=3.353e-8 at[30526]
+  L8 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[85513]
+  L8 v                         PASS  max_abs_diff=3.353e-8 at[4145]
+  L8 attn                      PASS  max_abs_diff=2.049e-8 at[310]
+  L8 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L8 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[111]
+  L8 g (w1)                    PASS  max_abs_diff=4.098e-8 at[313578]
+  L8 u (w3)                    PASS  max_abs_diff=5.215e-8 at[145605]
+  L8 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[77834]
+── Layer 9 ──
+  L9 n1 (rms1)                 PASS  max_abs_diff=5.364e-7 at[73436]
+  L9 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[13317]
+  L9 k (post-rope)             PASS  max_abs_diff=4.377e-8 at[70923]
+  L9 v                         PASS  max_abs_diff=3.539e-8 at[4865]
+  L9 attn                      PASS  max_abs_diff=1.863e-8 at[259]
+  L9 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L9 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[349]
+  L9 g (w1)                    PASS  max_abs_diff=4.843e-8 at[148755]
+  L9 u (w3)                    PASS  max_abs_diff=4.098e-8 at[237827]
+  L9 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[306574]
+── Layer 10 ──
+  L10 n1 (rms1)                PASS  max_abs_diff=4.768e-7 at[111]
+  L10 q (post-rope)            PASS  max_abs_diff=3.539e-8 at[72480]
+  L10 k (post-rope)            PASS  max_abs_diff=3.539e-8 at[11673]
+  L10 v                        PASS  max_abs_diff=5.215e-8 at[25112]
+  L10 attn                     PASS  max_abs_diff=1.583e-8 at[320]
+  L10 xm (attn+skip)           PASS  max_abs_diff=5.821e-10 at[111]
+  L10 n2 (rms2)                PASS  max_abs_diff=4.768e-7 at[111]
+  L10 g (w1)                   PASS  max_abs_diff=4.470e-8 at[100259]
+  L10 u (w3)                   PASS  max_abs_diff=5.215e-8 at[477783]
+  L10 gate (swiglu)            PASS  max_abs_diff=5.821e-10 at[295919]
+── Layer 11 ──
+  L11 n1 (rms1)                PASS  max_abs_diff=4.768e-7 at[111]
+  L11 q (post-rope)            PASS  max_abs_diff=3.725e-8 at[36082]
+  L11 k (post-rope)            PASS  max_abs_diff=3.912e-8 at[74251]
+  L11 v                        PASS  max_abs_diff=4.284e-8 at[9052]
+  L11 attn                     PASS  max_abs_diff=1.676e-8 at[354]
+  L11 xm (attn+skip)           PASS  max_abs_diff=5.821e-10 at[111]
+  L11 n2 (rms2)                PASS  max_abs_diff=4.768e-7 at[111]
+  L11 g (w1)                   PASS  max_abs_diff=4.843e-8 at[36242]
+  L11 u (w3)                   PASS  max_abs_diff=4.657e-8 at[66206]
+  L11 gate (swiglu)            PASS  max_abs_diff=5.530e-10 at[88889]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+[exit 0]
+$ XRAY rc=0
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_abs_diff=2.384e-7 at[3615]
+  L0 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[105227]
+  L0 k (post-rope)             PASS  max_abs_diff=3.539e-8 at[108523]
+  L0 v                         PASS  max_abs_diff=3.166e-8 at[85490]
+  L0 attn                      PASS  max_abs_diff=2.049e-8 at[128]
+  L0 xm (attn+skip)            PASS  max_abs_diff=1.164e-10 at[9]
+  L0 n2 (rms2)                 PASS  max_abs_diff=2.980e-7 at[95]
+  L0 g (w1)                    PASS  max_abs_diff=4.470e-8 at[415719]
+  L0 u (w3)                    PASS  max_abs_diff=4.470e-8 at[183139]
+  L0 gate (swiglu)             PASS  max_abs_diff=6.985e-10 at[425566]
+── Layer 1 ──
+  L1 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[3789]
+  L1 q (post-rope)             PASS  max_abs_diff=4.843e-8 at[45722]
+  L1 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[99194]
+  L1 v                         PASS  max_abs_diff=4.098e-8 at[73999]
+  L1 attn                      PASS  max_abs_diff=2.049e-8 at[78]
+  L1 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[95]
+  L1 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[7562]
+  L1 g (w1)                    PASS  max_abs_diff=4.470e-8 at[9839]
+  L1 u (w3)                    PASS  max_abs_diff=4.843e-8 at[263403]
+  L1 gate (swiglu)             PASS  max_abs_diff=7.858e-10 at[12891]
+── Layer 2 ──
+  L2 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[926]
+  L2 q (post-rope)             PASS  max_abs_diff=3.539e-8 at[69402]
+  L2 k (post-rope)             PASS  max_abs_diff=4.377e-8 at[121739]
+  L2 v                         PASS  max_abs_diff=3.725e-8 at[4123]
+  L2 attn                      PASS  max_abs_diff=1.863e-8 at[19]
+  L2 xm (attn+skip)            PASS  max_abs_diff=2.328e-10 at[111]
+  L2 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[8267]
+  L2 g (w1)                    PASS  max_abs_diff=4.470e-8 at[161706]
+  L2 u (w3)                    PASS  max_abs_diff=3.725e-8 at[352839]
+  L2 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[251817]
+── Layer 3 ──
+  L3 n1 (rms1)                 PASS  max_abs_diff=4.172e-7 at[2716]
+  L3 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[99307]
+  L3 k (post-rope)             PASS  max_abs_diff=4.913e-8 at[107787]
+  L3 v                         PASS  max_abs_diff=3.725e-8 at[90674]
+  L3 attn                      PASS  max_abs_diff=2.515e-8 at[309]
+  L3 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[111]
+  L3 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[1216]
+  L3 g (w1)                    PASS  max_abs_diff=4.843e-8 at[504689]
+  L3 u (w3)                    PASS  max_abs_diff=4.098e-8 at[482447]
+  L3 gate (swiglu)             PASS  max_abs_diff=5.530e-10 at[166698]
+── Layer 4 ──
+  L4 n1 (rms1)                 PASS  max_abs_diff=3.576e-7 at[111]
+  L4 q (post-rope)             PASS  max_abs_diff=3.725e-8 at[67403]
+  L4 k (post-rope)             PASS  max_abs_diff=4.284e-8 at[3426]
+  L4 v                         PASS  max_abs_diff=3.725e-8 at[56841]
+  L4 attn                      PASS  max_abs_diff=2.049e-8 at[12]
+  L4 xm (attn+skip)            PASS  max_abs_diff=3.492e-10 at[111]
+  L4 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[111]
+  L4 g (w1)                    PASS  max_abs_diff=4.470e-8 at[100290]
+  L4 u (w3)                    PASS  max_abs_diff=5.215e-8 at[431623]
+  L4 gate (swiglu)             PASS  max_abs_diff=5.821e-10 at[19582]
+── Layer 5 ──
+  L5 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[129]
+  L5 q (post-rope)             PASS  max_abs_diff=3.539e-8 at[11922]
+  L5 k (post-rope)             PASS  max_abs_diff=3.539e-8 at[105643]
+  L5 v                         PASS  max_abs_diff=4.098e-8 at[32505]
+  L5 attn                      PASS  max_abs_diff=2.608e-8 at[381]
+  L5 xm (attn+skip)            PASS  max_abs_diff=4.657e-10 at[111]
+  L5 n2 (rms2)                 PASS  max_abs_diff=3.576e-7 at[111]
+  L5 g (w1)                    PASS  max_abs_diff=4.284e-8 at[38438]
+  L5 u (w3)                    PASS  max_abs_diff=3.725e-8 at[269731]
+  L5 gate (swiglu)             PASS  max_abs_diff=7.276e-10 at[146817]
+── Layer 6 ──
+  L6 n1 (rms1)                 PASS  max_abs_diff=4.172e-7 at[104749]
+  L6 q (post-rope)             PASS  max_abs_diff=4.191e-8 at[68236]
+  L6 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[91755]
+  L6 v                         PASS  max_abs_diff=3.725e-8 at[8119]
+  L6 attn                      PASS  max_abs_diff=2.608e-8 at[462]
+  L6 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L6 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[111]
+  L6 g (w1)                    PASS  max_abs_diff=3.725e-8 at[84450]
+  L6 u (w3)                    PASS  max_abs_diff=4.098e-8 at[175297]
+  L6 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[219771]
+── Layer 7 ──
+  L7 n1 (rms1)                 PASS  max_abs_diff=4.768e-7 at[111]
+  L7 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[6471]
+  L7 k (post-rope)             PASS  max_abs_diff=4.750e-8 at[108971]
+  L7 v                         PASS  max_abs_diff=4.098e-8 at[87241]
+  L7 attn                      PASS  max_abs_diff=2.794e-8 at[172]
+  L7 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L7 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[111]
+  L7 g (w1)                    PASS  max_abs_diff=4.470e-8 at[437022]
+  L7 u (w3)                    PASS  max_abs_diff=5.215e-8 at[311158]
+  L7 gate (swiglu)             PASS  max_abs_diff=4.948e-10 at[80780]
+── Layer 8 ──
+  L8 n1 (rms1)                 PASS  max_abs_diff=5.364e-7 at[111]
+  L8 q (post-rope)             PASS  max_abs_diff=3.353e-8 at[30526]
+  L8 k (post-rope)             PASS  max_abs_diff=4.470e-8 at[85513]
+  L8 v                         PASS  max_abs_diff=3.353e-8 at[4145]
+  L8 attn                      PASS  max_abs_diff=2.049e-8 at[310]
+  L8 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L8 n2 (rms2)                 PASS  max_abs_diff=4.172e-7 at[111]
+  L8 g (w1)                    PASS  max_abs_diff=4.098e-8 at[313578]
+  L8 u (w3)                    PASS  max_abs_diff=5.215e-8 at[145605]
+  L8 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[77834]
+── Layer 9 ──
+  L9 n1 (rms1)                 PASS  max_abs_diff=5.364e-7 at[73436]
+  L9 q (post-rope)             PASS  max_abs_diff=4.470e-8 at[13317]
+  L9 k (post-rope)             PASS  max_abs_diff=4.377e-8 at[70923]
+  L9 v                         PASS  max_abs_diff=3.539e-8 at[4865]
+  L9 attn                      PASS  max_abs_diff=1.863e-8 at[259]
+  L9 xm (attn+skip)            PASS  max_abs_diff=5.821e-10 at[111]
+  L9 n2 (rms2)                 PASS  max_abs_diff=4.768e-7 at[349]
+  L9 g (w1)                    PASS  max_abs_diff=4.843e-8 at[148755]
+  L9 u (w3)                    PASS  max_abs_diff=4.098e-8 at[237827]
+  L9 gate (swiglu)             PASS  max_abs_diff=5.239e-10 at[306574]
+── Layer 10 ──
+  L10 n1 (rms1)                PASS  max_abs_diff=4.768e-7 at[111]
+  L10 q (post-rope)            PASS  max_abs_diff=3.539e-8 at[72480]
+  L10 k (post-rope)            PASS  max_abs_diff=3.539e-8 at[11673]
+  L10 v                        PASS  max_abs_diff=5.215e-8 at[25112]
+  L10 attn                     PASS  max_abs_diff=1.583e-8 at[320]
+  L10 xm (attn+skip)           PASS  max_abs_diff=5.821e-10 at[111]
+  L10 n2 (rms2)                PASS  max_abs_diff=4.768e-7 at[111]
+  L10 g (w1)                   PASS  max_abs_diff=4.470e-8 at[100259]
+  L10 u (w3)                   PASS  max_abs_diff=5.215e-8 at[477783]
+  L10 gate (swiglu)            PASS  max_abs_diff=5.821e-10 at[295919]
+── Layer 11 ──
+  L11 n1 (rms1)                PASS  max_abs_diff=4.768e-7 at[111]
+  L11 q (post-rope)            PASS  max_abs_diff=3.725e-8 at[36082]
+  L11 k (post-rope)            PASS  max_abs_diff=3.912e-8 at[74251]
+  L11 v                        PASS  max_abs_diff=4.284e-8 at[9052]
+  L11 attn                     PASS  max_abs_diff=1.676e-8 at[354]
+  L11 xm (attn+skip)           PASS  max_abs_diff=5.821e-10 at[111]
+  L11 n2 (rms2)                PASS  max_abs_diff=4.768e-7 at[111]
+  L11 g (w1)                   PASS  max_abs_diff=4.843e-8 at[36242]
+  L11 u (w3)                   PASS  max_abs_diff=4.657e-8 at[66206]
+  L11 gate (swiglu)            PASS  max_abs_diff=5.530e-10 at[88889]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658314752  1291882496 25896091648     4116480  6951899136 32366432256
+Swap:              0           0           0
+
+
+[exit 0]
+$ nvidia-smi
+Mon Oct 12 17:45:33 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   64C    P0             35W /   70W |       0MiB /  15360MiB |     14%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   63C    P8             14W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+[exit 0]
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658314752  1295392768 25892352000     4050944  6952108032 32362921984
+Swap:              0           0           0
+
+
+[exit 0]
+$ cd /root/t4_ascent && ATLAS_GRADCHECK=1 ATLAS_GC_SEG=16 ATLAS_SHARD=/kaggle/input/datasets/amadiisdore/atlas-t4-slice-2m-v1/wikitext2m.shard.bin LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+GRADCHECK segment_len 16 (SEQ=256) p=15
+gc_loss_gpu 8.9867096  gc_loss_oracle_f64 8.9867100  abs_diff 4.246e-7
+── A. dlogits identity =(softmax - onehot)/n ──
+  max |sum_row dlogits|      = 1.826e-7  (must be ~0)
+  max |dlogits - host calc|  = 1.910e-11  (rows 0..4)
+  rows with != 1 negative    = 0
+  GATE_A PASS
+── B. finite-difference probe (eps=1e-3, f64 oracle) ──
+  embed grad rows 15 == distinct segment tokens 15 : PASS
+  embed       i= 1710378 w=+3.81812e-4 analytic=+8.78409e-2 cpu_fd=+8.77728e-2 rel=7.75e-4 gpu_fd=+8.77380e-2
+  embed       i=   54642 w=+6.42352e-4 analytic=-8.68790e-2 cpu_fd=-8.68167e-2 rel=7.17e-4 gpu_fd=-8.72612e-2
+  embed       i= 1710526 w=+1.09506e-3 analytic=+8.55332e-2 cpu_fd=+8.54748e-2 rel=6.82e-4 gpu_fd=+8.63075e-2
+  L0.rms1     i=     240 w=+1.00000e0 analytic=-1.52456e-5 cpu_fd=-1.52458e-5 rel=1.72e-5 gpu_fd=+0.00000e0
+  L0.rms1     i=     499 w=+1.00000e0 analytic=-1.50874e-5 cpu_fd=-1.50877e-5 rel=1.71e-5 gpu_fd=+0.00000e0
+  checks 39  gradable 39 (min 20)  over-threshold 0  worst_rel 7.75e-4
+  GATE_B PASS
+── C. AdamW unit test (t=1 => m_hat=g, v_hat=g^2) ──
+  elements checked 512  rel err: m=0.00e0 v=0.00e0 w=1.19e-7
+  GATE_C PASS
+  grad_norm 5.002385  clip scale got 0.199905 expected 0.199905
+  GATE_C2 PASS
+GRADCHECK_VERDICT: GREEN_LIGHT
+  GATE_A + GATE_B + GATE_C + GATE_C2 all PASS — the error signal flowing
+  backward is verified as true as the signal flowing forward.
+GRADCHECK_OK
+T4_ASCENT_OK
+
+
+[exit 0]
+$ GRADCHECK rc=0
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+GRADCHECK segment_len 16 (SEQ=256) p=15
+gc_loss_gpu 8.9867096  gc_loss_oracle_f64 8.9867100  abs_diff 4.246e-7
+── A. dlogits identity =(softmax - onehot)/n ──
+  max |sum_row dlogits|      = 1.826e-7  (must be ~0)
+  max |dlogits - host calc|  = 1.910e-11  (rows 0..4)
+  rows with != 1 negative    = 0
+  GATE_A PASS
+── B. finite-difference probe (eps=1e-3, f64 oracle) ──
+  embed grad rows 15 == distinct segment tokens 15 : PASS
+  embed       i= 1710378 w=+3.81812e-4 analytic=+8.78409e-2 cpu_fd=+8.77728e-2 rel=7.75e-4 gpu_fd=+8.77380e-2
+  embed       i=   54642 w=+6.42352e-4 analytic=-8.68790e-2 cpu_fd=-8.68167e-2 rel=7.17e-4 gpu_fd=-8.72612e-2
+  embed       i= 1710526 w=+1.09506e-3 analytic=+8.55332e-2 cpu_fd=+8.54748e-2 rel=6.82e-4 gpu_fd=+8.63075e-2
+  L0.rms1     i=     240 w=+1.00000e0 analytic=-1.52456e-5 cpu_fd=-1.52458e-5 rel=1.72e-5 gpu_fd=+0.00000e0
+  L0.rms1     i=     499 w=+1.00000e0 analytic=-1.50874e-5 cpu_fd=-1.50877e-5 rel=1.71e-5 gpu_fd=+0.00000e0
+  checks 39  gradable 39 (min 20)  over-threshold 0  worst_rel 7.75e-4
+  GATE_B PASS
+── C. AdamW unit test (t=1 => m_hat=g, v_hat=g^2) ──
+  elements checked 512  rel err: m=0.00e0 v=0.00e0 w=1.19e-7
+  GATE_C PASS
+  grad_norm 5.002385  clip scale got 0.199905 expected 0.199905
+  GATE_C2 PASS
+GRADCHECK_VERDICT: GREEN_LIGHT
+  GATE_A + GATE_B + GATE_C + GATE_C2 all PASS — the error signal flowing
+  backward is verified as true as the signal flowing forward.
+GRADCHECK_OK
+T4_ASCENT_OK
+
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658314752  1125978112 26058616832     2056192  6952837120 32532336640
+Swap:              0           0           0
+
+
+[exit 0]
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658314752  1125978112 26058616832     2056192  6952837120 32532336640
+Swap:              0           0           0
+
+
+[exit 0]
+$ cd /root/t4_ascent && ATLAS_SHARD=/kaggle/input/datasets/amadiisdore/atlas-t4-slice-2m-v1/wikitext2m.shard.bin ATLAS_STEPS=23415 ATLAS_MAX_MINUTES=420 ATLAS_CKPT=/kaggle/working/atlas_ckpt.bin ATLAS_RESUME= ATLAS_LOG_EVERY=100 ATLAS_CKPT_EVERY=1000 ATLAS_VAL_EVERY=250 ATLAS_VAL_SEGS=8 ATLAS_LR=3e-4 ATLAS_WARMUP=200 ATLAS_TOTAL=23415 LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+shard_tokens 2000128
+model_params 58536448
+cpu_reference_loss 8.986644
+engine_upload_ms 421
+vram_free_after_upload_mb 13738
+gpu_loss_step0 8.986644 abs_diff_vs_cpu 0.000000
+LOSS_PARITY_OK diff=0.000000
+training_steps 23415 from_step 0 lr 0.0003 warmup 200 total 23415 beta2 0.98 wd 0.1 clip 1
+data segments_per_epoch 7805 tokens_per_epoch 1998080 shard_tokens 2000128 val_segments 8 val_tokens 2048
+ckpt_path /kaggle/working/atlas_ckpt.bin every 1000 max_minutes 420
+val step 0 loss 8.987316 pre_training
+epoch 0 begins at step 0
+step 0 epoch 0 loss 8.988294 lr 1.500e-6 grad_norm 1.1854 ms 843 vram_mb 1213 elapsed_min 0
+step 100 epoch 0 loss 7.884065 lr 1.515e-4 grad_norm 1.7370 ms 835 vram_mb 1213 elapsed_min 1
+step 200 epoch 0 loss 8.077757 lr 3.000e-4 grad_norm 2.5864 ms 835 vram_mb 1213 elapsed_min 2
+val step 249 loss 8.003483
+step 300 epoch 0 loss 7.932389 lr 3.000e-4 grad_norm 2.0086 ms 843 vram_mb 1213 elapsed_min 4
+step 400 epoch 0 loss 7.917706 lr 2.999e-4 grad_norm 1.8036 ms 835 vram_mb 1213 elapsed_min 5
+val step 499 loss 7.821308
+step 500 epoch 0 loss 7.636937 lr 2.999e-4 grad_norm 8.7161 ms 835 vram_mb 1213 elapsed_min 7
+step 600 epoch 0 loss 7.951544 lr 2.998e-4 grad_norm 12.0856 ms 835 vram_mb 1213 elapsed_min 8
+step 700 epoch 0 loss 7.633737 lr 2.997e-4 grad_norm 1.8733 ms 842 vram_mb 1213 elapsed_min 9
+val step 749 loss 7.626572
+step 800 epoch 0 loss 7.523485 lr 2.995e-4 grad_norm 2.3000 ms 835 vram_mb 1213 elapsed_min 11
+step 900 epoch 0 loss 7.748972 lr 2.993e-4 grad_norm 10.6548 ms 835 vram_mb 1213 elapsed_min 12
+val step 999 loss 7.542704
+CKPT_WRITTEN step 1000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 1000 epoch 0 loss 7.617152 lr 2.991e-4 grad_norm 2.1405 ms 835 vram_mb 1213 elapsed_min 14
+step 1100 epoch 0 loss 7.350504 lr 2.989e-4 grad_norm 1.6018 ms 835 vram_mb 1213 elapsed_min 15
+step 1200 epoch 0 loss 7.718458 lr 2.986e-4 grad_norm 2.4217 ms 842 vram_mb 1213 elapsed_min 16
+val step 1249 loss 7.483758
+step 1300 epoch 0 loss 7.728921 lr 2.983e-4 grad_norm 2.1415 ms 843 vram_mb 1213 elapsed_min 18
+step 1400 epoch 0 loss 7.675490 lr 2.980e-4 grad_norm 1.6610 ms 843 vram_mb 1213 elapsed_min 19
+val step 1499 loss 7.408236
+step 1500 epoch 0 loss 7.335285 lr 2.977e-4 grad_norm 1.7069 ms 841 vram_mb 1213 elapsed_min 21
+step 1600 epoch 0 loss 7.614897 lr 2.973e-4 grad_norm 1.6121 ms 835 vram_mb 1213 elapsed_min 22
+step 1700 epoch 0 loss 7.731417 lr 2.969e-4 grad_norm 3.0077 ms 843 vram_mb 1213 elapsed_min 23
+val step 1749 loss 7.376348
+step 1800 epoch 0 loss 7.378905 lr 2.965e-4 grad_norm 3.1968 ms 843 vram_mb 1213 elapsed_min 25
+step 1900 epoch 0 loss 7.426506 lr 2.960e-4 grad_norm 1.6683 ms 835 vram_mb 1213 elapsed_min 26
+val step 1999 loss 7.296926
+CKPT_WRITTEN step 2000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 2000 epoch 0 loss 7.577424 lr 2.956e-4 grad_norm 20.8465 ms 835 vram_mb 1213 elapsed_min 28
+step 2100 epoch 0 loss 7.238604 lr 2.951e-4 grad_norm 1.7237 ms 842 vram_mb 1213 elapsed_min 29
+step 2200 epoch 0 loss 7.327552 lr 2.945e-4 grad_norm 1.6285 ms 835 vram_mb 1213 elapsed_min 30
+val step 2249 loss 7.233684
+step 2300 epoch 0 loss 7.320976 lr 2.940e-4 grad_norm 1.7746 ms 842 vram_mb 1213 elapsed_min 32
+step 2400 epoch 0 loss 7.480149 lr 2.934e-4 grad_norm 3.3036 ms 842 vram_mb 1213 elapsed_min 33
+val step 2499 loss 7.201953
+step 2500 epoch 0 loss 7.035852 lr 2.928e-4 grad_norm 1.7483 ms 835 vram_mb 1213 elapsed_min 35
+step 2600 epoch 0 loss 7.410059 lr 2.922e-4 grad_norm 1.8301 ms 842 vram_mb 1213 elapsed_min 36
+step 2700 epoch 0 loss 7.154705 lr 2.915e-4 grad_norm 2.1299 ms 843 vram_mb 1213 elapsed_min 37
+val step 2749 loss 7.148616
+step 2800 epoch 0 loss 7.101106 lr 2.908e-4 grad_norm 1.7073 ms 835 vram_mb 1213 elapsed_min 39
+step 2900 epoch 0 loss 7.141654 lr 2.901e-4 grad_norm 1.7532 ms 842 vram_mb 1213 elapsed_min 40
+val step 2999 loss 7.111427
+CKPT_WRITTEN step 3000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 3000 epoch 0 loss 7.246267 lr 2.894e-4 grad_norm 29.2314 ms 835 vram_mb 1213 elapsed_min 42
+step 3100 epoch 0 loss 7.054213 lr 2.886e-4 grad_norm 1.6135 ms 842 vram_mb 1213 elapsed_min 43
+step 3200 epoch 0 loss 7.082856 lr 2.878e-4 grad_norm 2.1405 ms 842 vram_mb 1213 elapsed_min 44
+val step 3249 loss 7.071812
+step 3300 epoch 0 loss 6.965898 lr 2.870e-4 grad_norm 2.0216 ms 835 vram_mb 1213 elapsed_min 46
+step 3400 epoch 0 loss 7.353684 lr 2.862e-4 grad_norm 1.7564 ms 835 vram_mb 1213 elapsed_min 47
+val step 3499 loss 7.050074
+step 3500 epoch 0 loss 6.834399 lr 2.853e-4 grad_norm 1.9204 ms 835 vram_mb 1213 elapsed_min 49
+step 3600 epoch 0 loss 6.820286 lr 2.844e-4 grad_norm 1.8405 ms 842 vram_mb 1213 elapsed_min 50
+step 3700 epoch 0 loss 7.114304 lr 2.835e-4 grad_norm 1.7508 ms 843 vram_mb 1213 elapsed_min 52
+val step 3749 loss 6.942447
+step 3800 epoch 0 loss 6.926019 lr 2.825e-4 grad_norm 2.1576 ms 842 vram_mb 1213 elapsed_min 53
+step 3900 epoch 0 loss 7.105493 lr 2.816e-4 grad_norm 6.0967 ms 843 vram_mb 1213 elapsed_min 54
+val step 3999 loss 6.937162
+CKPT_WRITTEN step 4000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 4000 epoch 0 loss 6.743855 lr 2.806e-4 grad_norm 1.8279 ms 835 vram_mb 1213 elapsed_min 56
+step 4100 epoch 0 loss 7.065644 lr 2.796e-4 grad_norm 2.3620 ms 842 vram_mb 1213 elapsed_min 57
+step 4200 epoch 0 loss 7.231342 lr 2.786e-4 grad_norm 2.0064 ms 835 vram_mb 1213 elapsed_min 59
+val step 4249 loss 6.930821
+step 4300 epoch 0 loss 7.049665 lr 2.775e-4 grad_norm 3.6492 ms 843 vram_mb 1213 elapsed_min 60
+step 4400 epoch 0 loss 7.209648 lr 2.764e-4 grad_norm 3.3860 ms 835 vram_mb 1213 elapsed_min 61
+val step 4499 loss 6.906603
+step 4500 epoch 0 loss 7.055870 lr 2.753e-4 grad_norm 1.9576 ms 841 vram_mb 1213 elapsed_min 63
+step 4600 epoch 0 loss 6.991143 lr 2.742e-4 grad_norm 1.9260 ms 835 vram_mb 1213 elapsed_min 64
+step 4700 epoch 0 loss 6.720528 lr 2.730e-4 grad_norm 2.0021 ms 843 vram_mb 1213 elapsed_min 66
+val step 4749 loss 6.869267
+step 4800 epoch 0 loss 6.569211 lr 2.719e-4 grad_norm 2.2589 ms 835 vram_mb 1213 elapsed_min 67
+step 4900 epoch 0 loss 7.118069 lr 2.707e-4 grad_norm 1.7189 ms 835 vram_mb 1213 elapsed_min 68
+val step 4999 loss 6.825277
+CKPT_WRITTEN step 5000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 5000 epoch 0 loss 6.905323 lr 2.695e-4 grad_norm 2.3279 ms 835 vram_mb 1213 elapsed_min 70
+step 5100 epoch 0 loss 7.090489 lr 2.682e-4 grad_norm 1.9181 ms 843 vram_mb 1213 elapsed_min 71
+step 5200 epoch 0 loss 6.849889 lr 2.670e-4 grad_norm 1.8041 ms 842 vram_mb 1213 elapsed_min 73
+val step 5249 loss 6.800193
+step 5300 epoch 0 loss 6.874137 lr 2.657e-4 grad_norm 1.7638 ms 835 vram_mb 1213 elapsed_min 74
+step 5400 epoch 0 loss 6.959481 lr 2.644e-4 grad_norm 2.9892 ms 843 vram_mb 1213 elapsed_min 75
+val step 5499 loss 6.786940
+step 5500 epoch 0 loss 6.766109 lr 2.630e-4 grad_norm 1.7649 ms 835 vram_mb 1213 elapsed_min 77
+step 5600 epoch 0 loss 6.852459 lr 2.617e-4 grad_norm 1.7641 ms 843 vram_mb 1213 elapsed_min 78
+step 5700 epoch 0 loss 6.585169 lr 2.603e-4 grad_norm 2.1202 ms 842 vram_mb 1213 elapsed_min 80
+val step 5749 loss 6.768791
+step 5800 epoch 0 loss 6.648050 lr 2.589e-4 grad_norm 1.9965 ms 835 vram_mb 1213 elapsed_min 81
+step 5900 epoch 0 loss 6.282880 lr 2.575e-4 grad_norm 1.9949 ms 843 vram_mb 1213 elapsed_min 82
+val step 5999 loss 6.754008
+CKPT_WRITTEN step 6000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 6000 epoch 0 loss 6.608369 lr 2.561e-4 grad_norm 2.8511 ms 835 vram_mb 1213 elapsed_min 84
+step 6100 epoch 0 loss 6.924009 lr 2.547e-4 grad_norm 1.9261 ms 843 vram_mb 1213 elapsed_min 85
+step 6200 epoch 0 loss 6.556683 lr 2.532e-4 grad_norm 1.8874 ms 843 vram_mb 1213 elapsed_min 87
+val step 6249 loss 6.677185
+step 6300 epoch 0 loss 6.588420 lr 2.517e-4 grad_norm 2.1572 ms 843 vram_mb 1213 elapsed_min 88
+step 6400 epoch 0 loss 6.985899 lr 2.502e-4 grad_norm 2.1190 ms 835 vram_mb 1213 elapsed_min 89
+val step 6499 loss 6.696986
+step 6500 epoch 0 loss 6.942187 lr 2.487e-4 grad_norm 1.8331 ms 842 vram_mb 1213 elapsed_min 91
+step 6600 epoch 0 loss 6.936630 lr 2.472e-4 grad_norm 1.7759 ms 842 vram_mb 1213 elapsed_min 92
+step 6700 epoch 0 loss 6.629722 lr 2.456e-4 grad_norm 2.5176 ms 835 vram_mb 1213 elapsed_min 94
+val step 6749 loss 6.616871
+step 6800 epoch 0 loss 6.590930 lr 2.440e-4 grad_norm 2.4259 ms 843 vram_mb 1213 elapsed_min 95
+step 6900 epoch 0 loss 6.712233 lr 2.425e-4 grad_norm 2.1234 ms 842 vram_mb 1213 elapsed_min 97
+val step 6999 loss 6.606767
+CKPT_WRITTEN step 7000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 7000 epoch 0 loss 6.696740 lr 2.408e-4 grad_norm 2.2386 ms 835 vram_mb 1213 elapsed_min 98
+step 7100 epoch 0 loss 6.653155 lr 2.392e-4 grad_norm 2.2798 ms 842 vram_mb 1213 elapsed_min 99
+step 7200 epoch 0 loss 6.235739 lr 2.376e-4 grad_norm 2.0960 ms 835 vram_mb 1213 elapsed_min 101
+val step 7249 loss 6.587861
+step 7300 epoch 0 loss 6.467463 lr 2.359e-4 grad_norm 2.0665 ms 842 vram_mb 1213 elapsed_min 102
+step 7400 epoch 0 loss 6.386699 lr 2.343e-4 grad_norm 1.9325 ms 842 vram_mb 1213 elapsed_min 104
+val step 7499 loss 6.591671
+step 7500 epoch 0 loss 6.820055 lr 2.326e-4 grad_norm 1.9521 ms 835 vram_mb 1213 elapsed_min 105
+step 7600 epoch 0 loss 6.868651 lr 2.309e-4 grad_norm 2.1543 ms 835 vram_mb 1213 elapsed_min 106
+step 7700 epoch 0 loss 6.618556 lr 2.292e-4 grad_norm 2.0362 ms 835 vram_mb 1213 elapsed_min 108
+val step 7749 loss 6.552736
+step 7800 epoch 0 loss 6.397224 lr 2.274e-4 grad_norm 2.2391 ms 843 vram_mb 1213 elapsed_min 109
+epoch 1 begins at step 7805
+step 7900 epoch 1 loss 6.597248 lr 2.257e-4 grad_norm 2.2352 ms 843 vram_mb 1213 elapsed_min 111
+val step 7999 loss 6.530264
+CKPT_WRITTEN step 8000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 8000 epoch 1 loss 6.695508 lr 2.239e-4 grad_norm 2.1946 ms 835 vram_mb 1213 elapsed_min 112
+step 8100 epoch 1 loss 6.483061 lr 2.221e-4 grad_norm 2.4881 ms 835 vram_mb 1213 elapsed_min 113
+step 8200 epoch 1 loss 6.395742 lr 2.204e-4 grad_norm 2.1238 ms 835 vram_mb 1213 elapsed_min 115
+val step 8249 loss 6.507623
+step 8300 epoch 1 loss 6.894204 lr 2.186e-4 grad_norm 3.4604 ms 835 vram_mb 1213 elapsed_min 116
+step 8400 epoch 1 loss 6.343873 lr 2.167e-4 grad_norm 3.0347 ms 843 vram_mb 1213 elapsed_min 118
+val step 8499 loss 6.471989
+step 8500 epoch 1 loss 6.519013 lr 2.149e-4 grad_norm 2.5966 ms 835 vram_mb 1213 elapsed_min 119
+step 8600 epoch 1 loss 6.418377 lr 2.131e-4 grad_norm 2.4024 ms 835 vram_mb 1213 elapsed_min 120
+step 8700 epoch 1 loss 6.521846 lr 2.112e-4 grad_norm 2.4040 ms 842 vram_mb 1213 elapsed_min 122
+val step 8749 loss 6.458263
+step 8800 epoch 1 loss 6.446678 lr 2.094e-4 grad_norm 1.9597 ms 835 vram_mb 1213 elapsed_min 123
+step 8900 epoch 1 loss 6.384944 lr 2.075e-4 grad_norm 2.4657 ms 835 vram_mb 1213 elapsed_min 125
+val step 8999 loss 6.408706
+CKPT_WRITTEN step 9000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 9000 epoch 1 loss 6.500602 lr 2.056e-4 grad_norm 2.1956 ms 842 vram_mb 1213 elapsed_min 126
+step 9100 epoch 1 loss 6.121752 lr 2.037e-4 grad_norm 3.5656 ms 843 vram_mb 1213 elapsed_min 127
+step 9200 epoch 1 loss 6.300948 lr 2.018e-4 grad_norm 2.3630 ms 835 vram_mb 1213 elapsed_min 129
+val step 9249 loss 6.374742
+step 9300 epoch 1 loss 6.236836 lr 1.999e-4 grad_norm 2.2402 ms 835 vram_mb 1213 elapsed_min 130
+step 9400 epoch 1 loss 6.616215 lr 1.980e-4 grad_norm 2.3993 ms 842 vram_mb 1213 elapsed_min 132
+val step 9499 loss 6.387912
+step 9500 epoch 1 loss 6.306823 lr 1.961e-4 grad_norm 2.0672 ms 835 vram_mb 1213 elapsed_min 133
+step 9600 epoch 1 loss 6.429587 lr 1.941e-4 grad_norm 2.4810 ms 835 vram_mb 1213 elapsed_min 134
+step 9700 epoch 1 loss 6.682510 lr 1.922e-4 grad_norm 2.3665 ms 842 vram_mb 1213 elapsed_min 136
+val step 9749 loss 6.347260
+step 9800 epoch 1 loss 6.251629 lr 1.903e-4 grad_norm 1.9161 ms 842 vram_mb 1213 elapsed_min 137
+step 9900 epoch 1 loss 6.340459 lr 1.883e-4 grad_norm 2.2347 ms 843 vram_mb 1213 elapsed_min 139
+val step 9999 loss 6.308451
+CKPT_WRITTEN step 10000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 10000 epoch 1 loss 6.202677 lr 1.863e-4 grad_norm 2.1846 ms 835 vram_mb 1213 elapsed_min 140
+step 10100 epoch 1 loss 6.459865 lr 1.844e-4 grad_norm 2.6278 ms 842 vram_mb 1213 elapsed_min 142
+step 10200 epoch 1 loss 6.075563 lr 1.824e-4 grad_norm 2.1922 ms 842 vram_mb 1213 elapsed_min 143
+val step 10249 loss 6.295761
+step 10300 epoch 1 loss 6.433179 lr 1.804e-4 grad_norm 2.6549 ms 835 vram_mb 1213 elapsed_min 144
+step 10400 epoch 1 loss 6.018403 lr 1.784e-4 grad_norm 2.1046 ms 835 vram_mb 1213 elapsed_min 146
+val step 10499 loss 6.290562
+step 10500 epoch 1 loss 6.106845 lr 1.764e-4 grad_norm 2.1897 ms 842 vram_mb 1213 elapsed_min 147
+step 10600 epoch 1 loss 6.321233 lr 1.744e-4 grad_norm 2.3886 ms 843 vram_mb 1213 elapsed_min 149
+step 10700 epoch 1 loss 5.779281 lr 1.724e-4 grad_norm 2.2780 ms 842 vram_mb 1213 elapsed_min 150
+val step 10749 loss 6.270247
+step 10800 epoch 1 loss 6.304381 lr 1.704e-4 grad_norm 2.2071 ms 843 vram_mb 1213 elapsed_min 151
+step 10900 epoch 1 loss 6.078091 lr 1.684e-4 grad_norm 2.4822 ms 843 vram_mb 1213 elapsed_min 153
+val step 10999 loss 6.281946
+CKPT_WRITTEN step 11000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 11000 epoch 1 loss 6.398924 lr 1.664e-4 grad_norm 2.0819 ms 835 vram_mb 1213 elapsed_min 154
+step 11100 epoch 1 loss 6.201799 lr 1.643e-4 grad_norm 2.2050 ms 835 vram_mb 1213 elapsed_min 156
+step 11200 epoch 1 loss 6.562920 lr 1.623e-4 grad_norm 2.3818 ms 835 vram_mb 1213 elapsed_min 157
+val step 11249 loss 6.245638
+step 11300 epoch 1 loss 6.400512 lr 1.603e-4 grad_norm 2.5281 ms 843 vram_mb 1213 elapsed_min 158
+step 11400 epoch 1 loss 5.935845 lr 1.583e-4 grad_norm 2.6738 ms 835 vram_mb 1213 elapsed_min 160
+val step 11499 loss 6.212376
+step 11500 epoch 1 loss 6.503682 lr 1.562e-4 grad_norm 2.1959 ms 835 vram_mb 1213 elapsed_min 161
+step 11600 epoch 1 loss 6.196845 lr 1.542e-4 grad_norm 2.3587 ms 843 vram_mb 1213 elapsed_min 163
+step 11700 epoch 1 loss 6.290297 lr 1.522e-4 grad_norm 2.2216 ms 835 vram_mb 1213 elapsed_min 164
+val step 11749 loss 6.205505
+step 11800 epoch 1 loss 5.966467 lr 1.502e-4 grad_norm 2.1314 ms 835 vram_mb 1213 elapsed_min 165
+step 11900 epoch 1 loss 6.250947 lr 1.481e-4 grad_norm 2.3818 ms 835 vram_mb 1213 elapsed_min 167
+val step 11999 loss 6.159546
+CKPT_WRITTEN step 12000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 12000 epoch 1 loss 6.040546 lr 1.461e-4 grad_norm 2.2785 ms 835 vram_mb 1213 elapsed_min 168
+step 12100 epoch 1 loss 6.103832 lr 1.441e-4 grad_norm 2.8635 ms 835 vram_mb 1213 elapsed_min 170
+step 12200 epoch 1 loss 6.064104 lr 1.420e-4 grad_norm 2.4145 ms 842 vram_mb 1213 elapsed_min 171
+val step 12249 loss 6.131041
+step 12300 epoch 1 loss 6.261461 lr 1.400e-4 grad_norm 2.4478 ms 835 vram_mb 1213 elapsed_min 172
+step 12400 epoch 1 loss 5.839456 lr 1.380e-4 grad_norm 2.1636 ms 835 vram_mb 1213 elapsed_min 174
+val step 12499 loss 6.137597
+step 12500 epoch 1 loss 5.849344 lr 1.360e-4 grad_norm 2.6214 ms 841 vram_mb 1213 elapsed_min 175
+step 12600 epoch 1 loss 5.898522 lr 1.339e-4 grad_norm 2.4239 ms 843 vram_mb 1213 elapsed_min 177
+step 12700 epoch 1 loss 6.022938 lr 1.319e-4 grad_norm 2.0973 ms 835 vram_mb 1213 elapsed_min 178
+val step 12749 loss 6.134104
+step 12800 epoch 1 loss 5.545889 lr 1.299e-4 grad_norm 2.4148 ms 835 vram_mb 1213 elapsed_min 179
+step 12900 epoch 1 loss 5.824535 lr 1.279e-4 grad_norm 2.3174 ms 835 vram_mb 1213 elapsed_min 181
+val step 12999 loss 6.110158
+CKPT_WRITTEN step 13000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 13000 epoch 1 loss 6.106445 lr 1.259e-4 grad_norm 2.7075 ms 838 vram_mb 1213 elapsed_min 182
+step 13100 epoch 1 loss 5.970702 lr 1.239e-4 grad_norm 2.3717 ms 842 vram_mb 1213 elapsed_min 184
+step 13200 epoch 1 loss 6.103155 lr 1.219e-4 grad_norm 2.8425 ms 843 vram_mb 1213 elapsed_min 185
+val step 13249 loss 6.090410
+step 13300 epoch 1 loss 5.827155 lr 1.199e-4 grad_norm 2.3222 ms 842 vram_mb 1213 elapsed_min 187
+step 13400 epoch 1 loss 5.619356 lr 1.179e-4 grad_norm 2.5262 ms 835 vram_mb 1213 elapsed_min 188
+val step 13499 loss 6.072020
+step 13500 epoch 1 loss 6.063341 lr 1.159e-4 grad_norm 2.4215 ms 835 vram_mb 1213 elapsed_min 189
+step 13600 epoch 1 loss 6.004685 lr 1.140e-4 grad_norm 2.5314 ms 842 vram_mb 1213 elapsed_min 191
+step 13700 epoch 1 loss 6.463778 lr 1.120e-4 grad_norm 2.6366 ms 843 vram_mb 1213 elapsed_min 192
+val step 13749 loss 6.033414
+step 13800 epoch 1 loss 5.977483 lr 1.100e-4 grad_norm 2.3662 ms 842 vram_mb 1213 elapsed_min 194
+step 13900 epoch 1 loss 5.950424 lr 1.081e-4 grad_norm 2.3226 ms 843 vram_mb 1213 elapsed_min 195
+val step 13999 loss 6.015996
+CKPT_WRITTEN step 14000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 14000 epoch 1 loss 5.932180 lr 1.061e-4 grad_norm 2.4149 ms 835 vram_mb 1213 elapsed_min 196
+step 14100 epoch 1 loss 5.868196 lr 1.042e-4 grad_norm 2.4777 ms 835 vram_mb 1213 elapsed_min 198
+step 14200 epoch 1 loss 5.820448 lr 1.023e-4 grad_norm 2.5797 ms 835 vram_mb 1213 elapsed_min 199
+val step 14249 loss 5.994824
+step 14300 epoch 1 loss 5.625604 lr 1.004e-4 grad_norm 3.2152 ms 843 vram_mb 1213 elapsed_min 201
+step 14400 epoch 1 loss 5.958220 lr 9.845e-5 grad_norm 2.9550 ms 835 vram_mb 1213 elapsed_min 202
+val step 14499 loss 6.002059
+step 14500 epoch 1 loss 5.677838 lr 9.655e-5 grad_norm 2.4244 ms 835 vram_mb 1213 elapsed_min 203
+step 14600 epoch 1 loss 6.039436 lr 9.465e-5 grad_norm 2.7110 ms 842 vram_mb 1213 elapsed_min 205
+step 14700 epoch 1 loss 5.866831 lr 9.277e-5 grad_norm 2.6307 ms 843 vram_mb 1213 elapsed_min 206
+val step 14749 loss 6.010645
+step 14800 epoch 1 loss 6.164600 lr 9.090e-5 grad_norm 2.6639 ms 843 vram_mb 1213 elapsed_min 208
+step 14900 epoch 1 loss 6.300056 lr 8.904e-5 grad_norm 2.5675 ms 842 vram_mb 1213 elapsed_min 209
+val step 14999 loss 5.968102
+CKPT_WRITTEN step 15000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 15000 epoch 1 loss 5.929475 lr 8.719e-5 grad_norm 2.6728 ms 835 vram_mb 1213 elapsed_min 210
+step 15100 epoch 1 loss 6.049606 lr 8.536e-5 grad_norm 2.3880 ms 835 vram_mb 1213 elapsed_min 212
+step 15200 epoch 1 loss 5.904420 lr 8.353e-5 grad_norm 2.5676 ms 835 vram_mb 1213 elapsed_min 213
+val step 15249 loss 5.951859
+step 15300 epoch 1 loss 5.811587 lr 8.172e-5 grad_norm 2.5579 ms 842 vram_mb 1213 elapsed_min 215
+step 15400 epoch 1 loss 5.701793 lr 7.992e-5 grad_norm 2.4040 ms 835 vram_mb 1213 elapsed_min 216
+val step 15499 loss 5.945755
+step 15500 epoch 1 loss 5.562660 lr 7.813e-5 grad_norm 3.0587 ms 835 vram_mb 1213 elapsed_min 217
+step 15600 epoch 1 loss 6.177158 lr 7.635e-5 grad_norm 2.7157 ms 843 vram_mb 1213 elapsed_min 219
+epoch 2 begins at step 15610
+step 15700 epoch 2 loss 6.090766 lr 7.459e-5 grad_norm 2.4533 ms 835 vram_mb 1213 elapsed_min 220
+val step 15749 loss 5.915510
+step 15800 epoch 2 loss 6.143960 lr 7.284e-5 grad_norm 2.3196 ms 835 vram_mb 1213 elapsed_min 222
+step 15900 epoch 2 loss 5.787547 lr 7.111e-5 grad_norm 3.6005 ms 843 vram_mb 1213 elapsed_min 223
+val step 15999 loss 5.903324
+CKPT_WRITTEN step 16000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 16000 epoch 2 loss 5.780355 lr 6.939e-5 grad_norm 2.6954 ms 835 vram_mb 1213 elapsed_min 225
+step 16100 epoch 2 loss 6.084924 lr 6.769e-5 grad_norm 2.6606 ms 842 vram_mb 1213 elapsed_min 226
+step 16200 epoch 2 loss 5.546545 lr 6.600e-5 grad_norm 3.1773 ms 842 vram_mb 1213 elapsed_min 227
+val step 16249 loss 5.901648
+step 16300 epoch 2 loss 5.513818 lr 6.432e-5 grad_norm 2.7101 ms 835 vram_mb 1213 elapsed_min 229
+step 16400 epoch 2 loss 5.561715 lr 6.266e-5 grad_norm 3.2318 ms 835 vram_mb 1213 elapsed_min 230
+val step 16499 loss 5.891288
+step 16500 epoch 2 loss 5.465067 lr 6.102e-5 grad_norm 2.8960 ms 841 vram_mb 1213 elapsed_min 232
+step 16600 epoch 2 loss 5.667260 lr 5.940e-5 grad_norm 2.6495 ms 843 vram_mb 1213 elapsed_min 233
+step 16700 epoch 2 loss 5.951830 lr 5.779e-5 grad_norm 2.8237 ms 835 vram_mb 1213 elapsed_min 234
+val step 16749 loss 5.872302
+step 16800 epoch 2 loss 5.669048 lr 5.619e-5 grad_norm 3.3796 ms 843 vram_mb 1213 elapsed_min 236
+step 16900 epoch 2 loss 5.998305 lr 5.462e-5 grad_norm 3.2981 ms 835 vram_mb 1213 elapsed_min 237
+val step 16999 loss 5.856257
+CKPT_WRITTEN step 17000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 17000 epoch 2 loss 6.090260 lr 5.306e-5 grad_norm 3.2327 ms 835 vram_mb 1213 elapsed_min 239
+step 17100 epoch 2 loss 5.907453 lr 5.152e-5 grad_norm 3.1631 ms 835 vram_mb 1213 elapsed_min 240
+step 17200 epoch 2 loss 5.786055 lr 5.000e-5 grad_norm 2.5972 ms 835 vram_mb 1213 elapsed_min 241
+val step 17249 loss 5.841940
+step 17300 epoch 2 loss 5.934609 lr 4.849e-5 grad_norm 2.9670 ms 835 vram_mb 1213 elapsed_min 243
+step 17400 epoch 2 loss 5.661398 lr 4.701e-5 grad_norm 2.5217 ms 843 vram_mb 1213 elapsed_min 244
+val step 17499 loss 5.834500
+step 17500 epoch 2 loss 5.816820 lr 4.554e-5 grad_norm 2.8609 ms 835 vram_mb 1213 elapsed_min 246
+step 17600 epoch 2 loss 5.722537 lr 4.410e-5 grad_norm 2.6385 ms 843 vram_mb 1213 elapsed_min 247
+step 17700 epoch 2 loss 5.863453 lr 4.267e-5 grad_norm 2.4281 ms 835 vram_mb 1213 elapsed_min 248
+val step 17749 loss 5.832480
+step 17800 epoch 2 loss 5.580957 lr 4.126e-5 grad_norm 2.6539 ms 835 vram_mb 1213 elapsed_min 250
+step 17900 epoch 2 loss 5.753203 lr 3.987e-5 grad_norm 2.8261 ms 835 vram_mb 1213 elapsed_min 251
+val step 17999 loss 5.824554
+CKPT_WRITTEN step 18000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 18000 epoch 2 loss 5.610832 lr 3.850e-5 grad_norm 2.7379 ms 835 vram_mb 1213 elapsed_min 253
+step 18100 epoch 2 loss 5.763618 lr 3.716e-5 grad_norm 3.8242 ms 843 vram_mb 1213 elapsed_min 254
+step 18200 epoch 2 loss 6.342914 lr 3.583e-5 grad_norm 3.0028 ms 842 vram_mb 1213 elapsed_min 255
+val step 18249 loss 5.810123
+step 18300 epoch 2 loss 5.933043 lr 3.452e-5 grad_norm 2.7944 ms 843 vram_mb 1213 elapsed_min 257
+step 18400 epoch 2 loss 5.499072 lr 3.324e-5 grad_norm 2.6738 ms 835 vram_mb 1213 elapsed_min 258
+val step 18499 loss 5.811763
+step 18500 epoch 2 loss 5.767363 lr 3.197e-5 grad_norm 2.8046 ms 835 vram_mb 1213 elapsed_min 260
+step 18600 epoch 2 loss 5.594200 lr 3.073e-5 grad_norm 2.5585 ms 835 vram_mb 1213 elapsed_min 261
+step 18700 epoch 2 loss 5.715329 lr 2.951e-5 grad_norm 2.6025 ms 843 vram_mb 1213 elapsed_min 262
+val step 18749 loss 5.800364
+step 18800 epoch 2 loss 5.761146 lr 2.831e-5 grad_norm 2.8818 ms 843 vram_mb 1213 elapsed_min 264
+step 18900 epoch 2 loss 5.814105 lr 2.714e-5 grad_norm 3.2678 ms 835 vram_mb 1213 elapsed_min 265
+val step 18999 loss 5.807435
+CKPT_WRITTEN step 19000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 19000 epoch 2 loss 5.840336 lr 2.599e-5 grad_norm 2.6357 ms 835 vram_mb 1213 elapsed_min 267
+step 19100 epoch 2 loss 5.714978 lr 2.485e-5 grad_norm 2.5262 ms 835 vram_mb 1213 elapsed_min 268
+step 19200 epoch 2 loss 5.838692 lr 2.375e-5 grad_norm 2.4000 ms 835 vram_mb 1213 elapsed_min 270
+val step 19249 loss 5.796448
+step 19300 epoch 2 loss 5.776399 lr 2.266e-5 grad_norm 2.6698 ms 842 vram_mb 1213 elapsed_min 271
+step 19400 epoch 2 loss 5.556886 lr 2.160e-5 grad_norm 2.7633 ms 843 vram_mb 1213 elapsed_min 272
+val step 19499 loss 5.790683
+step 19500 epoch 2 loss 5.689452 lr 2.056e-5 grad_norm 3.2624 ms 835 vram_mb 1213 elapsed_min 274
+step 19600 epoch 2 loss 5.680400 lr 1.955e-5 grad_norm 2.5687 ms 842 vram_mb 1213 elapsed_min 275
+step 19700 epoch 2 loss 5.809448 lr 1.856e-5 grad_norm 2.7432 ms 835 vram_mb 1213 elapsed_min 277
+val step 19749 loss 5.782171
+step 19800 epoch 2 loss 5.843397 lr 1.759e-5 grad_norm 2.4453 ms 842 vram_mb 1213 elapsed_min 278
+step 19900 epoch 2 loss 5.682242 lr 1.665e-5 grad_norm 2.5680 ms 835 vram_mb 1213 elapsed_min 279
+val step 19999 loss 5.783747
+CKPT_WRITTEN step 20000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 20000 epoch 2 loss 5.831017 lr 1.573e-5 grad_norm 2.9403 ms 835 vram_mb 1213 elapsed_min 281
+step 20100 epoch 2 loss 5.701695 lr 1.484e-5 grad_norm 3.0744 ms 842 vram_mb 1213 elapsed_min 282
+step 20200 epoch 2 loss 5.887367 lr 1.397e-5 grad_norm 2.5573 ms 843 vram_mb 1213 elapsed_min 284
+val step 20249 loss 5.783556
+step 20300 epoch 2 loss 5.899235 lr 1.313e-5 grad_norm 2.6996 ms 835 vram_mb 1213 elapsed_min 285
+step 20400 epoch 2 loss 5.898051 lr 1.231e-5 grad_norm 2.7106 ms 835 vram_mb 1213 elapsed_min 286
+val step 20499 loss 5.781297
+step 20500 epoch 2 loss 5.947567 lr 1.152e-5 grad_norm 2.5766 ms 835 vram_mb 1213 elapsed_min 288
+step 20600 epoch 2 loss 5.779581 lr 1.075e-5 grad_norm 2.6847 ms 842 vram_mb 1213 elapsed_min 289
+step 20700 epoch 2 loss 6.057135 lr 1.001e-5 grad_norm 3.2030 ms 842 vram_mb 1213 elapsed_min 291
+val step 20749 loss 5.770414
+step 20800 epoch 2 loss 6.095615 lr 9.295e-6 grad_norm 2.7429 ms 843 vram_mb 1213 elapsed_min 292
+step 20900 epoch 2 loss 5.235022 lr 8.604e-6 grad_norm 3.0730 ms 835 vram_mb 1213 elapsed_min 293
+val step 20999 loss 5.770621
+CKPT_WRITTEN step 21000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 21000 epoch 2 loss 4.963825 lr 7.939e-6 grad_norm 2.6310 ms 835 vram_mb 1213 elapsed_min 295
+step 21100 epoch 2 loss 5.901410 lr 7.301e-6 grad_norm 2.6690 ms 835 vram_mb 1213 elapsed_min 296
+step 21200 epoch 2 loss 5.554049 lr 6.688e-6 grad_norm 3.1129 ms 843 vram_mb 1213 elapsed_min 298
+val step 21249 loss 5.770597
+step 21300 epoch 2 loss 5.984281 lr 6.102e-6 grad_norm 2.5915 ms 843 vram_mb 1213 elapsed_min 299
+step 21400 epoch 2 loss 5.221390 lr 5.542e-6 grad_norm 2.6991 ms 835 vram_mb 1213 elapsed_min 300
+val step 21499 loss 5.767983
+step 21500 epoch 2 loss 5.850944 lr 5.009e-6 grad_norm 2.5985 ms 842 vram_mb 1213 elapsed_min 302
+step 21600 epoch 2 loss 5.897182 lr 4.502e-6 grad_norm 3.0532 ms 835 vram_mb 1213 elapsed_min 303
+step 21700 epoch 2 loss 5.619308 lr 4.022e-6 grad_norm 2.6758 ms 842 vram_mb 1213 elapsed_min 305
+val step 21749 loss 5.765058
+step 21800 epoch 2 loss 5.445296 lr 3.568e-6 grad_norm 2.5501 ms 842 vram_mb 1213 elapsed_min 306
+step 21900 epoch 2 loss 5.352310 lr 3.141e-6 grad_norm 2.5405 ms 843 vram_mb 1213 elapsed_min 308
+val step 21999 loss 5.764237
+CKPT_WRITTEN step 22000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 22000 epoch 2 loss 5.851264 lr 2.742e-6 grad_norm 2.5891 ms 835 vram_mb 1213 elapsed_min 309
+step 22100 epoch 2 loss 5.565622 lr 2.369e-6 grad_norm 2.5563 ms 843 vram_mb 1213 elapsed_min 310
+step 22200 epoch 2 loss 5.603353 lr 2.023e-6 grad_norm 2.5510 ms 835 vram_mb 1213 elapsed_min 312
+val step 22249 loss 5.764460
+step 22300 epoch 2 loss 5.718885 lr 1.704e-6 grad_norm 3.3516 ms 843 vram_mb 1213 elapsed_min 313
+step 22400 epoch 2 loss 5.650658 lr 1.413e-6 grad_norm 2.4733 ms 843 vram_mb 1213 elapsed_min 315
+val step 22499 loss 5.762796
+step 22500 epoch 2 loss 5.741981 lr 1.148e-6 grad_norm 2.5794 ms 842 vram_mb 1213 elapsed_min 316
+step 22600 epoch 2 loss 5.786503 lr 9.114e-7 grad_norm 2.6886 ms 843 vram_mb 1213 elapsed_min 317
+step 22700 epoch 2 loss 5.580108 lr 7.016e-7 grad_norm 2.8444 ms 842 vram_mb 1213 elapsed_min 319
+val step 22749 loss 5.762269
+step 22800 epoch 2 loss 5.828696 lr 5.192e-7 grad_norm 2.8216 ms 835 vram_mb 1213 elapsed_min 320
+step 22900 epoch 2 loss 5.705861 lr 3.641e-7 grad_norm 2.9773 ms 835 vram_mb 1213 elapsed_min 322
+val step 22999 loss 5.762039
+CKPT_WRITTEN step 23000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 23000 epoch 2 loss 5.834411 lr 2.365e-7 grad_norm 2.6110 ms 835 vram_mb 1213 elapsed_min 323
+step 23100 epoch 2 loss 5.113670 lr 1.363e-7 grad_norm 3.3348 ms 843 vram_mb 1213 elapsed_min 324
+step 23200 epoch 2 loss 5.797925 lr 6.349e-8 grad_norm 2.5678 ms 835 vram_mb 1213 elapsed_min 326
+val step 23249 loss 5.761992
+step 23300 epoch 2 loss 5.376035 lr 1.817e-8 grad_norm 2.8170 ms 835 vram_mb 1213 elapsed_min 327
+step 23400 epoch 2 loss 5.665797 lr 3.129e-10 grad_norm 2.9254 ms 835 vram_mb 1213 elapsed_min 329
+step 23414 epoch 2 loss 6.024820 lr 0.000e0 grad_norm 2.9209 ms 843 vram_mb 1213 elapsed_min 329
+CKPT_WRITTEN step 23415 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+train_wall_ms 19761201
+vram_used_after_training_mb 1213
+time_per_step_mean_ms 838
+time_per_step_last_ms 843
+speedup_vs_haswell ~520.2863961813842x (Haswell ~436000 ms/step, batch 4)
+steps_ran 23415
+loss_first 8.988294 loss_last 6.024820 loss_best 4.309597
+loss_delta -2.963473
+grad_norm_max 509.6963
+nonfinite_losses 0
+stopped_early false
+ckpt_path /kaggle/working/atlas_ckpt.bin ckpt_bytes 702437376
+final_step 23415
+T4_TRAIN_OK
+T4_ASCENT_OK
+[exit 0]
+$ ENDURANCE rc=0
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+shard_tokens 2000128
+model_params 58536448
+cpu_reference_loss 8.986644
+engine_upload_ms 421
+vram_free_after_upload_mb 13738
+gpu_loss_step0 8.986644 abs_diff_vs_cpu 0.000000
+LOSS_PARITY_OK diff=0.000000
+training_steps 23415 from_step 0 lr 0.0003 warmup 200 total 23415 beta2 0.98 wd 0.1 clip 1
+data segments_per_epoch 7805 tokens_per_epoch 1998080 shard_tokens 2000128 val_segments 8 val_tokens 2048
+ckpt_path /kaggle/working/atlas_ckpt.bin every 1000 max_minutes 420
+val step 0 loss 8.987316 pre_training
+epoch 0 begins at step 0
+step 0 epoch 0 loss 8.988294 lr 1.500e-6 grad_norm 1.1854 ms 843 vram_mb 1213 elapsed_min 0
+step 100 epoch 0 loss 7.884065 lr 1.515e-4 grad_norm 1.7370 ms 835 vram_mb 1213 elapsed_min 1
+step 200 epoch 0 loss 8.077757 lr 3.000e-4 grad_norm 2.5864 ms 835 vram_mb 1213 elapsed_min 2
+val step 249 loss 8.003483
+step 300 epoch 0 loss 7.932389 lr 3.000e-4 grad_norm 2.0086 ms 843 vram_mb 1213 elapsed_min 4
+step 400 epoch 0 loss 7.917706 lr 2.999e-4 grad_norm 1.8036 ms 835 vram_mb 1213 elapsed_min 5
+val step 499 loss 7.821308
+step 500 epoch 0 loss 7.636937 lr 2.999e-4 grad_norm 8.7161 ms 835 vram_mb 1213 elapsed_min 7
+step 600 epoch 0 loss 7.951544 lr 2.998e-4 grad_norm 12.0856 ms 835 vram_mb 1213 elapsed_min 8
+step 700 epoch 0 loss 7.633737 lr 2.997e-4 grad_norm 1.8733 ms 842 vram_mb 1213 elapsed_min 9
+val step 749 loss 7.626572
+step 800 epoch 0 loss 7.523485 lr 2.995e-4 grad_norm 2.3000 ms 835 vram_mb 1213 elapsed_min 11
+step 900 epoch 0 loss 7.748972 lr 2.993e-4 grad_norm 10.6548 ms 835 vram_mb 1213 elapsed_min 12
+val step 999 loss 7.542704
+CKPT_WRITTEN step 1000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 1000 epoch 0 loss 7.617152 lr 2.991e-4 grad_norm 2.1405 ms 835 vram_mb 1213 elapsed_min 14
+step 1100 epoch 0 loss 7.350504 lr 2.989e-4 grad_norm 1.6018 ms 835 vram_mb 1213 elapsed_min 15
+step 1200 epoch 0 loss 7.718458 lr 2.986e-4 grad_norm 2.4217 ms 842 vram_mb 1213 elapsed_min 16
+val step 1249 loss 7.483758
+step 1300 epoch 0 loss 7.728921 lr 2.983e-4 grad_norm 2.1415 ms 843 vram_mb 1213 elapsed_min 18
+step 1400 epoch 0 loss 7.675490 lr 2.980e-4 grad_norm 1.6610 ms 843 vram_mb 1213 elapsed_min 19
+val step 1499 loss 7.408236
+step 1500 epoch 0 loss 7.335285 lr 2.977e-4 grad_norm 1.7069 ms 841 vram_mb 1213 elapsed_min 21
+step 1600 epoch 0 loss 7.614897 lr 2.973e-4 grad_norm 1.6121 ms 835 vram_mb 1213 elapsed_min 22
+step 1700 epoch 0 loss 7.731417 lr 2.969e-4 grad_norm 3.0077 ms 843 vram_mb 1213 elapsed_min 23
+val step 1749 loss 7.376348
+step 1800 epoch 0 loss 7.378905 lr 2.965e-4 grad_norm 3.1968 ms 843 vram_mb 1213 elapsed_min 25
+step 1900 epoch 0 loss 7.426506 lr 2.960e-4 grad_norm 1.6683 ms 835 vram_mb 1213 elapsed_min 26
+val step 1999 loss 7.296926
+CKPT_WRITTEN step 2000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 2000 epoch 0 loss 7.577424 lr 2.956e-4 grad_norm 20.8465 ms 835 vram_mb 1213 elapsed_min 28
+step 2100 epoch 0 loss 7.238604 lr 2.951e-4 grad_norm 1.7237 ms 842 vram_mb 1213 elapsed_min 29
+step 2200 epoch 0 loss 7.327552 lr 2.945e-4 grad_norm 1.6285 ms 835 vram_mb 1213 elapsed_min 30
+val step 2249 loss 7.233684
+step 2300 epoch 0 loss 7.320976 lr 2.940e-4 grad_norm 1.7746 ms 842 vram_mb 1213 elapsed_min 32
+step 2400 epoch 0 loss 7.480149 lr 2.934e-4 grad_norm 3.3036 ms 842 vram_mb 1213 elapsed_min 33
+val step 2499 loss 7.201953
+step 2500 epoch 0 loss 7.035852 lr 2.928e-4 grad_norm 1.7483 ms 835 vram_mb 1213 elapsed_min 35
+step 2600 epoch 0 loss 7.410059 lr 2.922e-4 grad_norm 1.8301 ms 842 vram_mb 1213 elapsed_min 36
+step 2700 epoch 0 loss 7.154705 lr 2.915e-4 grad_norm 2.1299 ms 843 vram_mb 1213 elapsed_min 37
+val step 2749 loss 7.148616
+step 2800 epoch 0 loss 7.101106 lr 2.908e-4 grad_norm 1.7073 ms 835 vram_mb 1213 elapsed_min 39
+step 2900 epoch 0 loss 7.141654 lr 2.901e-4 grad_norm 1.7532 ms 842 vram_mb 1213 elapsed_min 40
+val step 2999 loss 7.111427
+CKPT_WRITTEN step 3000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 3000 epoch 0 loss 7.246267 lr 2.894e-4 grad_norm 29.2314 ms 835 vram_mb 1213 elapsed_min 42
+step 3100 epoch 0 loss 7.054213 lr 2.886e-4 grad_norm 1.6135 ms 842 vram_mb 1213 elapsed_min 43
+step 3200 epoch 0 loss 7.082856 lr 2.878e-4 grad_norm 2.1405 ms 842 vram_mb 1213 elapsed_min 44
+val step 3249 loss 7.071812
+step 3300 epoch 0 loss 6.965898 lr 2.870e-4 grad_norm 2.0216 ms 835 vram_mb 1213 elapsed_min 46
+step 3400 epoch 0 loss 7.353684 lr 2.862e-4 grad_norm 1.7564 ms 835 vram_mb 1213 elapsed_min 47
+val step 3499 loss 7.050074
+step 3500 epoch 0 loss 6.834399 lr 2.853e-4 grad_norm 1.9204 ms 835 vram_mb 1213 elapsed_min 49
+step 3600 epoch 0 loss 6.820286 lr 2.844e-4 grad_norm 1.8405 ms 842 vram_mb 1213 elapsed_min 50
+step 3700 epoch 0 loss 7.114304 lr 2.835e-4 grad_norm 1.7508 ms 843 vram_mb 1213 elapsed_min 52
+val step 3749 loss 6.942447
+step 3800 epoch 0 loss 6.926019 lr 2.825e-4 grad_norm 2.1576 ms 842 vram_mb 1213 elapsed_min 53
+step 3900 epoch 0 loss 7.105493 lr 2.816e-4 grad_norm 6.0967 ms 843 vram_mb 1213 elapsed_min 54
+val step 3999 loss 6.937162
+CKPT_WRITTEN step 4000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 4000 epoch 0 loss 6.743855 lr 2.806e-4 grad_norm 1.8279 ms 835 vram_mb 1213 elapsed_min 56
+step 4100 epoch 0 loss 7.065644 lr 2.796e-4 grad_norm 2.3620 ms 842 vram_mb 1213 elapsed_min 57
+step 4200 epoch 0 loss 7.231342 lr 2.786e-4 grad_norm 2.0064 ms 835 vram_mb 1213 elapsed_min 59
+val step 4249 loss 6.930821
+step 4300 epoch 0 loss 7.049665 lr 2.775e-4 grad_norm 3.6492 ms 843 vram_mb 1213 elapsed_min 60
+step 4400 epoch 0 loss 7.209648 lr 2.764e-4 grad_norm 3.3860 ms 835 vram_mb 1213 elapsed_min 61
+val step 4499 loss 6.906603
+step 4500 epoch 0 loss 7.055870 lr 2.753e-4 grad_norm 1.9576 ms 841 vram_mb 1213 elapsed_min 63
+step 4600 epoch 0 loss 6.991143 lr 2.742e-4 grad_norm 1.9260 ms 835 vram_mb 1213 elapsed_min 64
+step 4700 epoch 0 loss 6.720528 lr 2.730e-4 grad_norm 2.0021 ms 843 vram_mb 1213 elapsed_min 66
+val step 4749 loss 6.869267
+step 4800 epoch 0 loss 6.569211 lr 2.719e-4 grad_norm 2.2589 ms 835 vram_mb 1213 elapsed_min 67
+step 4900 epoch 0 loss 7.118069 lr 2.707e-4 grad_norm 1.7189 ms 835 vram_mb 1213 elapsed_min 68
+val step 4999 loss 6.825277
+CKPT_WRITTEN step 5000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 5000 epoch 0 loss 6.905323 lr 2.695e-4 grad_norm 2.3279 ms 835 vram_mb 1213 elapsed_min 70
+step 5100 epoch 0 loss 7.090489 lr 2.682e-4 grad_norm 1.9181 ms 843 vram_mb 1213 elapsed_min 71
+step 5200 epoch 0 loss 6.849889 lr 2.670e-4 grad_norm 1.8041 ms 842 vram_mb 1213 elapsed_min 73
+val step 5249 loss 6.800193
+step 5300 epoch 0 loss 6.874137 lr 2.657e-4 grad_norm 1.7638 ms 835 vram_mb 1213 elapsed_min 74
+step 5400 epoch 0 loss 6.959481 lr 2.644e-4 grad_norm 2.9892 ms 843 vram_mb 1213 elapsed_min 75
+val step 5499 loss 6.786940
+step 5500 epoch 0 loss 6.766109 lr 2.630e-4 grad_norm 1.7649 ms 835 vram_mb 1213 elapsed_min 77
+step 5600 epoch 0 loss 6.852459 lr 2.617e-4 grad_norm 1.7641 ms 843 vram_mb 1213 elapsed_min 78
+step 5700 epoch 0 loss 6.585169 lr 2.603e-4 grad_norm 2.1202 ms 842 vram_mb 1213 elapsed_min 80
+val step 5749 loss 6.768791
+step 5800 epoch 0 loss 6.648050 lr 2.589e-4 grad_norm 1.9965 ms 835 vram_mb 1213 elapsed_min 81
+step 5900 epoch 0 loss 6.282880 lr 2.575e-4 grad_norm 1.9949 ms 843 vram_mb 1213 elapsed_min 82
+val step 5999 loss 6.754008
+CKPT_WRITTEN step 6000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 6000 epoch 0 loss 6.608369 lr 2.561e-4 grad_norm 2.8511 ms 835 vram_mb 1213 elapsed_min 84
+step 6100 epoch 0 loss 6.924009 lr 2.547e-4 grad_norm 1.9261 ms 843 vram_mb 1213 elapsed_min 85
+step 6200 epoch 0 loss 6.556683 lr 2.532e-4 grad_norm 1.8874 ms 843 vram_mb 1213 elapsed_min 87
+val step 6249 loss 6.677185
+step 6300 epoch 0 loss 6.588420 lr 2.517e-4 grad_norm 2.1572 ms 843 vram_mb 1213 elapsed_min 88
+step 6400 epoch 0 loss 6.985899 lr 2.502e-4 grad_norm 2.1190 ms 835 vram_mb 1213 elapsed_min 89
+val step 6499 loss 6.696986
+step 6500 epoch 0 loss 6.942187 lr 2.487e-4 grad_norm 1.8331 ms 842 vram_mb 1213 elapsed_min 91
+step 6600 epoch 0 loss 6.936630 lr 2.472e-4 grad_norm 1.7759 ms 842 vram_mb 1213 elapsed_min 92
+step 6700 epoch 0 loss 6.629722 lr 2.456e-4 grad_norm 2.5176 ms 835 vram_mb 1213 elapsed_min 94
+val step 6749 loss 6.616871
+step 6800 epoch 0 loss 6.590930 lr 2.440e-4 grad_norm 2.4259 ms 843 vram_mb 1213 elapsed_min 95
+step 6900 epoch 0 loss 6.712233 lr 2.425e-4 grad_norm 2.1234 ms 842 vram_mb 1213 elapsed_min 97
+val step 6999 loss 6.606767
+CKPT_WRITTEN step 7000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 7000 epoch 0 loss 6.696740 lr 2.408e-4 grad_norm 2.2386 ms 835 vram_mb 1213 elapsed_min 98
+step 7100 epoch 0 loss 6.653155 lr 2.392e-4 grad_norm 2.2798 ms 842 vram_mb 1213 elapsed_min 99
+step 7200 epoch 0 loss 6.235739 lr 2.376e-4 grad_norm 2.0960 ms 835 vram_mb 1213 elapsed_min 101
+val step 7249 loss 6.587861
+step 7300 epoch 0 loss 6.467463 lr 2.359e-4 grad_norm 2.0665 ms 842 vram_mb 1213 elapsed_min 102
+step 7400 epoch 0 loss 6.386699 lr 2.343e-4 grad_norm 1.9325 ms 842 vram_mb 1213 elapsed_min 104
+val step 7499 loss 6.591671
+step 7500 epoch 0 loss 6.820055 lr 2.326e-4 grad_norm 1.9521 ms 835 vram_mb 1213 elapsed_min 105
+step 7600 epoch 0 loss 6.868651 lr 2.309e-4 grad_norm 2.1543 ms 835 vram_mb 1213 elapsed_min 106
+step 7700 epoch 0 loss 6.618556 lr 2.292e-4 grad_norm 2.0362 ms 835 vram_mb 1213 elapsed_min 108
+val step 7749 loss 6.552736
+step 7800 epoch 0 loss 6.397224 lr 2.274e-4 grad_norm 2.2391 ms 843 vram_mb 1213 elapsed_min 109
+epoch 1 begins at step 7805
+step 7900 epoch 1 loss 6.597248 lr 2.257e-4 grad_norm 2.2352 ms 843 vram_mb 1213 elapsed_min 111
+val step 7999 loss 6.530264
+CKPT_WRITTEN step 8000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 8000 epoch 1 loss 6.695508 lr 2.239e-4 grad_norm 2.1946 ms 835 vram_mb 1213 elapsed_min 112
+step 8100 epoch 1 loss 6.483061 lr 2.221e-4 grad_norm 2.4881 ms 835 vram_mb 1213 elapsed_min 113
+step 8200 epoch 1 loss 6.395742 lr 2.204e-4 grad_norm 2.1238 ms 835 vram_mb 1213 elapsed_min 115
+val step 8249 loss 6.507623
+step 8300 epoch 1 loss 6.894204 lr 2.186e-4 grad_norm 3.4604 ms 835 vram_mb 1213 elapsed_min 116
+step 8400 epoch 1 loss 6.343873 lr 2.167e-4 grad_norm 3.0347 ms 843 vram_mb 1213 elapsed_min 118
+val step 8499 loss 6.471989
+step 8500 epoch 1 loss 6.519013 lr 2.149e-4 grad_norm 2.5966 ms 835 vram_mb 1213 elapsed_min 119
+step 8600 epoch 1 loss 6.418377 lr 2.131e-4 grad_norm 2.4024 ms 835 vram_mb 1213 elapsed_min 120
+step 8700 epoch 1 loss 6.521846 lr 2.112e-4 grad_norm 2.4040 ms 842 vram_mb 1213 elapsed_min 122
+val step 8749 loss 6.458263
+step 8800 epoch 1 loss 6.446678 lr 2.094e-4 grad_norm 1.9597 ms 835 vram_mb 1213 elapsed_min 123
+step 8900 epoch 1 loss 6.384944 lr 2.075e-4 grad_norm 2.4657 ms 835 vram_mb 1213 elapsed_min 125
+val step 8999 loss 6.408706
+CKPT_WRITTEN step 9000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 9000 epoch 1 loss 6.500602 lr 2.056e-4 grad_norm 2.1956 ms 842 vram_mb 1213 elapsed_min 126
+step 9100 epoch 1 loss 6.121752 lr 2.037e-4 grad_norm 3.5656 ms 843 vram_mb 1213 elapsed_min 127
+step 9200 epoch 1 loss 6.300948 lr 2.018e-4 grad_norm 2.3630 ms 835 vram_mb 1213 elapsed_min 129
+val step 9249 loss 6.374742
+step 9300 epoch 1 loss 6.236836 lr 1.999e-4 grad_norm 2.2402 ms 835 vram_mb 1213 elapsed_min 130
+step 9400 epoch 1 loss 6.616215 lr 1.980e-4 grad_norm 2.3993 ms 842 vram_mb 1213 elapsed_min 132
+val step 9499 loss 6.387912
+step 9500 epoch 1 loss 6.306823 lr 1.961e-4 grad_norm 2.0672 ms 835 vram_mb 1213 elapsed_min 133
+step 9600 epoch 1 loss 6.429587 lr 1.941e-4 grad_norm 2.4810 ms 835 vram_mb 1213 elapsed_min 134
+step 9700 epoch 1 loss 6.682510 lr 1.922e-4 grad_norm 2.3665 ms 842 vram_mb 1213 elapsed_min 136
+val step 9749 loss 6.347260
+step 9800 epoch 1 loss 6.251629 lr 1.903e-4 grad_norm 1.9161 ms 842 vram_mb 1213 elapsed_min 137
+step 9900 epoch 1 loss 6.340459 lr 1.883e-4 grad_norm 2.2347 ms 843 vram_mb 1213 elapsed_min 139
+val step 9999 loss 6.308451
+CKPT_WRITTEN step 10000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 10000 epoch 1 loss 6.202677 lr 1.863e-4 grad_norm 2.1846 ms 835 vram_mb 1213 elapsed_min 140
+step 10100 epoch 1 loss 6.459865 lr 1.844e-4 grad_norm 2.6278 ms 842 vram_mb 1213 elapsed_min 142
+step 10200 epoch 1 loss 6.075563 lr 1.824e-4 grad_norm 2.1922 ms 842 vram_mb 1213 elapsed_min 143
+val step 10249 loss 6.295761
+step 10300 epoch 1 loss 6.433179 lr 1.804e-4 grad_norm 2.6549 ms 835 vram_mb 1213 elapsed_min 144
+step 10400 epoch 1 loss 6.018403 lr 1.784e-4 grad_norm 2.1046 ms 835 vram_mb 1213 elapsed_min 146
+val step 10499 loss 6.290562
+step 10500 epoch 1 loss 6.106845 lr 1.764e-4 grad_norm 2.1897 ms 842 vram_mb 1213 elapsed_min 147
+step 10600 epoch 1 loss 6.321233 lr 1.744e-4 grad_norm 2.3886 ms 843 vram_mb 1213 elapsed_min 149
+step 10700 epoch 1 loss 5.779281 lr 1.724e-4 grad_norm 2.2780 ms 842 vram_mb 1213 elapsed_min 150
+val step 10749 loss 6.270247
+step 10800 epoch 1 loss 6.304381 lr 1.704e-4 grad_norm 2.2071 ms 843 vram_mb 1213 elapsed_min 151
+step 10900 epoch 1 loss 6.078091 lr 1.684e-4 grad_norm 2.4822 ms 843 vram_mb 1213 elapsed_min 153
+val step 10999 loss 6.281946
+CKPT_WRITTEN step 11000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 11000 epoch 1 loss 6.398924 lr 1.664e-4 grad_norm 2.0819 ms 835 vram_mb 1213 elapsed_min 154
+step 11100 epoch 1 loss 6.201799 lr 1.643e-4 grad_norm 2.2050 ms 835 vram_mb 1213 elapsed_min 156
+step 11200 epoch 1 loss 6.562920 lr 1.623e-4 grad_norm 2.3818 ms 835 vram_mb 1213 elapsed_min 157
+val step 11249 loss 6.245638
+step 11300 epoch 1 loss 6.400512 lr 1.603e-4 grad_norm 2.5281 ms 843 vram_mb 1213 elapsed_min 158
+step 11400 epoch 1 loss 5.935845 lr 1.583e-4 grad_norm 2.6738 ms 835 vram_mb 1213 elapsed_min 160
+val step 11499 loss 6.212376
+step 11500 epoch 1 loss 6.503682 lr 1.562e-4 grad_norm 2.1959 ms 835 vram_mb 1213 elapsed_min 161
+step 11600 epoch 1 loss 6.196845 lr 1.542e-4 grad_norm 2.3587 ms 843 vram_mb 1213 elapsed_min 163
+step 11700 epoch 1 loss 6.290297 lr 1.522e-4 grad_norm 2.2216 ms 835 vram_mb 1213 elapsed_min 164
+val step 11749 loss 6.205505
+step 11800 epoch 1 loss 5.966467 lr 1.502e-4 grad_norm 2.1314 ms 835 vram_mb 1213 elapsed_min 165
+step 11900 epoch 1 loss 6.250947 lr 1.481e-4 grad_norm 2.3818 ms 835 vram_mb 1213 elapsed_min 167
+val step 11999 loss 6.159546
+CKPT_WRITTEN step 12000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 12000 epoch 1 loss 6.040546 lr 1.461e-4 grad_norm 2.2785 ms 835 vram_mb 1213 elapsed_min 168
+step 12100 epoch 1 loss 6.103832 lr 1.441e-4 grad_norm 2.8635 ms 835 vram_mb 1213 elapsed_min 170
+step 12200 epoch 1 loss 6.064104 lr 1.420e-4 grad_norm 2.4145 ms 842 vram_mb 1213 elapsed_min 171
+val step 12249 loss 6.131041
+step 12300 epoch 1 loss 6.261461 lr 1.400e-4 grad_norm 2.4478 ms 835 vram_mb 1213 elapsed_min 172
+step 12400 epoch 1 loss 5.839456 lr 1.380e-4 grad_norm 2.1636 ms 835 vram_mb 1213 elapsed_min 174
+val step 12499 loss 6.137597
+step 12500 epoch 1 loss 5.849344 lr 1.360e-4 grad_norm 2.6214 ms 841 vram_mb 1213 elapsed_min 175
+step 12600 epoch 1 loss 5.898522 lr 1.339e-4 grad_norm 2.4239 ms 843 vram_mb 1213 elapsed_min 177
+step 12700 epoch 1 loss 6.022938 lr 1.319e-4 grad_norm 2.0973 ms 835 vram_mb 1213 elapsed_min 178
+val step 12749 loss 6.134104
+step 12800 epoch 1 loss 5.545889 lr 1.299e-4 grad_norm 2.4148 ms 835 vram_mb 1213 elapsed_min 179
+step 12900 epoch 1 loss 5.824535 lr 1.279e-4 grad_norm 2.3174 ms 835 vram_mb 1213 elapsed_min 181
+val step 12999 loss 6.110158
+CKPT_WRITTEN step 13000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 13000 epoch 1 loss 6.106445 lr 1.259e-4 grad_norm 2.7075 ms 838 vram_mb 1213 elapsed_min 182
+step 13100 epoch 1 loss 5.970702 lr 1.239e-4 grad_norm 2.3717 ms 842 vram_mb 1213 elapsed_min 184
+step 13200 epoch 1 loss 6.103155 lr 1.219e-4 grad_norm 2.8425 ms 843 vram_mb 1213 elapsed_min 185
+val step 13249 loss 6.090410
+step 13300 epoch 1 loss 5.827155 lr 1.199e-4 grad_norm 2.3222 ms 842 vram_mb 1213 elapsed_min 187
+step 13400 epoch 1 loss 5.619356 lr 1.179e-4 grad_norm 2.5262 ms 835 vram_mb 1213 elapsed_min 188
+val step 13499 loss 6.072020
+step 13500 epoch 1 loss 6.063341 lr 1.159e-4 grad_norm 2.4215 ms 835 vram_mb 1213 elapsed_min 189
+step 13600 epoch 1 loss 6.004685 lr 1.140e-4 grad_norm 2.5314 ms 842 vram_mb 1213 elapsed_min 191
+step 13700 epoch 1 loss 6.463778 lr 1.120e-4 grad_norm 2.6366 ms 843 vram_mb 1213 elapsed_min 192
+val step 13749 loss 6.033414
+step 13800 epoch 1 loss 5.977483 lr 1.100e-4 grad_norm 2.3662 ms 842 vram_mb 1213 elapsed_min 194
+step 13900 epoch 1 loss 5.950424 lr 1.081e-4 grad_norm 2.3226 ms 843 vram_mb 1213 elapsed_min 195
+val step 13999 loss 6.015996
+CKPT_WRITTEN step 14000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 14000 epoch 1 loss 5.932180 lr 1.061e-4 grad_norm 2.4149 ms 835 vram_mb 1213 elapsed_min 196
+step 14100 epoch 1 loss 5.868196 lr 1.042e-4 grad_norm 2.4777 ms 835 vram_mb 1213 elapsed_min 198
+step 14200 epoch 1 loss 5.820448 lr 1.023e-4 grad_norm 2.5797 ms 835 vram_mb 1213 elapsed_min 199
+val step 14249 loss 5.994824
+step 14300 epoch 1 loss 5.625604 lr 1.004e-4 grad_norm 3.2152 ms 843 vram_mb 1213 elapsed_min 201
+step 14400 epoch 1 loss 5.958220 lr 9.845e-5 grad_norm 2.9550 ms 835 vram_mb 1213 elapsed_min 202
+val step 14499 loss 6.002059
+step 14500 epoch 1 loss 5.677838 lr 9.655e-5 grad_norm 2.4244 ms 835 vram_mb 1213 elapsed_min 203
+step 14600 epoch 1 loss 6.039436 lr 9.465e-5 grad_norm 2.7110 ms 842 vram_mb 1213 elapsed_min 205
+step 14700 epoch 1 loss 5.866831 lr 9.277e-5 grad_norm 2.6307 ms 843 vram_mb 1213 elapsed_min 206
+val step 14749 loss 6.010645
+step 14800 epoch 1 loss 6.164600 lr 9.090e-5 grad_norm 2.6639 ms 843 vram_mb 1213 elapsed_min 208
+step 14900 epoch 1 loss 6.300056 lr 8.904e-5 grad_norm 2.5675 ms 842 vram_mb 1213 elapsed_min 209
+val step 14999 loss 5.968102
+CKPT_WRITTEN step 15000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 15000 epoch 1 loss 5.929475 lr 8.719e-5 grad_norm 2.6728 ms 835 vram_mb 1213 elapsed_min 210
+step 15100 epoch 1 loss 6.049606 lr 8.536e-5 grad_norm 2.3880 ms 835 vram_mb 1213 elapsed_min 212
+step 15200 epoch 1 loss 5.904420 lr 8.353e-5 grad_norm 2.5676 ms 835 vram_mb 1213 elapsed_min 213
+val step 15249 loss 5.951859
+step 15300 epoch 1 loss 5.811587 lr 8.172e-5 grad_norm 2.5579 ms 842 vram_mb 1213 elapsed_min 215
+step 15400 epoch 1 loss 5.701793 lr 7.992e-5 grad_norm 2.4040 ms 835 vram_mb 1213 elapsed_min 216
+val step 15499 loss 5.945755
+step 15500 epoch 1 loss 5.562660 lr 7.813e-5 grad_norm 3.0587 ms 835 vram_mb 1213 elapsed_min 217
+step 15600 epoch 1 loss 6.177158 lr 7.635e-5 grad_norm 2.7157 ms 843 vram_mb 1213 elapsed_min 219
+epoch 2 begins at step 15610
+step 15700 epoch 2 loss 6.090766 lr 7.459e-5 grad_norm 2.4533 ms 835 vram_mb 1213 elapsed_min 220
+val step 15749 loss 5.915510
+step 15800 epoch 2 loss 6.143960 lr 7.284e-5 grad_norm 2.3196 ms 835 vram_mb 1213 elapsed_min 222
+step 15900 epoch 2 loss 5.787547 lr 7.111e-5 grad_norm 3.6005 ms 843 vram_mb 1213 elapsed_min 223
+val step 15999 loss 5.903324
+CKPT_WRITTEN step 16000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 16000 epoch 2 loss 5.780355 lr 6.939e-5 grad_norm 2.6954 ms 835 vram_mb 1213 elapsed_min 225
+step 16100 epoch 2 loss 6.084924 lr 6.769e-5 grad_norm 2.6606 ms 842 vram_mb 1213 elapsed_min 226
+step 16200 epoch 2 loss 5.546545 lr 6.600e-5 grad_norm 3.1773 ms 842 vram_mb 1213 elapsed_min 227
+val step 16249 loss 5.901648
+step 16300 epoch 2 loss 5.513818 lr 6.432e-5 grad_norm 2.7101 ms 835 vram_mb 1213 elapsed_min 229
+step 16400 epoch 2 loss 5.561715 lr 6.266e-5 grad_norm 3.2318 ms 835 vram_mb 1213 elapsed_min 230
+val step 16499 loss 5.891288
+step 16500 epoch 2 loss 5.465067 lr 6.102e-5 grad_norm 2.8960 ms 841 vram_mb 1213 elapsed_min 232
+step 16600 epoch 2 loss 5.667260 lr 5.940e-5 grad_norm 2.6495 ms 843 vram_mb 1213 elapsed_min 233
+step 16700 epoch 2 loss 5.951830 lr 5.779e-5 grad_norm 2.8237 ms 835 vram_mb 1213 elapsed_min 234
+val step 16749 loss 5.872302
+step 16800 epoch 2 loss 5.669048 lr 5.619e-5 grad_norm 3.3796 ms 843 vram_mb 1213 elapsed_min 236
+step 16900 epoch 2 loss 5.998305 lr 5.462e-5 grad_norm 3.2981 ms 835 vram_mb 1213 elapsed_min 237
+val step 16999 loss 5.856257
+CKPT_WRITTEN step 17000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 17000 epoch 2 loss 6.090260 lr 5.306e-5 grad_norm 3.2327 ms 835 vram_mb 1213 elapsed_min 239
+step 17100 epoch 2 loss 5.907453 lr 5.152e-5 grad_norm 3.1631 ms 835 vram_mb 1213 elapsed_min 240
+step 17200 epoch 2 loss 5.786055 lr 5.000e-5 grad_norm 2.5972 ms 835 vram_mb 1213 elapsed_min 241
+val step 17249 loss 5.841940
+step 17300 epoch 2 loss 5.934609 lr 4.849e-5 grad_norm 2.9670 ms 835 vram_mb 1213 elapsed_min 243
+step 17400 epoch 2 loss 5.661398 lr 4.701e-5 grad_norm 2.5217 ms 843 vram_mb 1213 elapsed_min 244
+val step 17499 loss 5.834500
+step 17500 epoch 2 loss 5.816820 lr 4.554e-5 grad_norm 2.8609 ms 835 vram_mb 1213 elapsed_min 246
+step 17600 epoch 2 loss 5.722537 lr 4.410e-5 grad_norm 2.6385 ms 843 vram_mb 1213 elapsed_min 247
+step 17700 epoch 2 loss 5.863453 lr 4.267e-5 grad_norm 2.4281 ms 835 vram_mb 1213 elapsed_min 248
+val step 17749 loss 5.832480
+step 17800 epoch 2 loss 5.580957 lr 4.126e-5 grad_norm 2.6539 ms 835 vram_mb 1213 elapsed_min 250
+step 17900 epoch 2 loss 5.753203 lr 3.987e-5 grad_norm 2.8261 ms 835 vram_mb 1213 elapsed_min 251
+val step 17999 loss 5.824554
+CKPT_WRITTEN step 18000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 18000 epoch 2 loss 5.610832 lr 3.850e-5 grad_norm 2.7379 ms 835 vram_mb 1213 elapsed_min 253
+step 18100 epoch 2 loss 5.763618 lr 3.716e-5 grad_norm 3.8242 ms 843 vram_mb 1213 elapsed_min 254
+step 18200 epoch 2 loss 6.342914 lr 3.583e-5 grad_norm 3.0028 ms 842 vram_mb 1213 elapsed_min 255
+val step 18249 loss 5.810123
+step 18300 epoch 2 loss 5.933043 lr 3.452e-5 grad_norm 2.7944 ms 843 vram_mb 1213 elapsed_min 257
+step 18400 epoch 2 loss 5.499072 lr 3.324e-5 grad_norm 2.6738 ms 835 vram_mb 1213 elapsed_min 258
+val step 18499 loss 5.811763
+step 18500 epoch 2 loss 5.767363 lr 3.197e-5 grad_norm 2.8046 ms 835 vram_mb 1213 elapsed_min 260
+step 18600 epoch 2 loss 5.594200 lr 3.073e-5 grad_norm 2.5585 ms 835 vram_mb 1213 elapsed_min 261
+step 18700 epoch 2 loss 5.715329 lr 2.951e-5 grad_norm 2.6025 ms 843 vram_mb 1213 elapsed_min 262
+val step 18749 loss 5.800364
+step 18800 epoch 2 loss 5.761146 lr 2.831e-5 grad_norm 2.8818 ms 843 vram_mb 1213 elapsed_min 264
+step 18900 epoch 2 loss 5.814105 lr 2.714e-5 grad_norm 3.2678 ms 835 vram_mb 1213 elapsed_min 265
+val step 18999 loss 5.807435
+CKPT_WRITTEN step 19000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 19000 epoch 2 loss 5.840336 lr 2.599e-5 grad_norm 2.6357 ms 835 vram_mb 1213 elapsed_min 267
+step 19100 epoch 2 loss 5.714978 lr 2.485e-5 grad_norm 2.5262 ms 835 vram_mb 1213 elapsed_min 268
+step 19200 epoch 2 loss 5.838692 lr 2.375e-5 grad_norm 2.4000 ms 835 vram_mb 1213 elapsed_min 270
+val step 19249 loss 5.796448
+step 19300 epoch 2 loss 5.776399 lr 2.266e-5 grad_norm 2.6698 ms 842 vram_mb 1213 elapsed_min 271
+step 19400 epoch 2 loss 5.556886 lr 2.160e-5 grad_norm 2.7633 ms 843 vram_mb 1213 elapsed_min 272
+val step 19499 loss 5.790683
+step 19500 epoch 2 loss 5.689452 lr 2.056e-5 grad_norm 3.2624 ms 835 vram_mb 1213 elapsed_min 274
+step 19600 epoch 2 loss 5.680400 lr 1.955e-5 grad_norm 2.5687 ms 842 vram_mb 1213 elapsed_min 275
+step 19700 epoch 2 loss 5.809448 lr 1.856e-5 grad_norm 2.7432 ms 835 vram_mb 1213 elapsed_min 277
+val step 19749 loss 5.782171
+step 19800 epoch 2 loss 5.843397 lr 1.759e-5 grad_norm 2.4453 ms 842 vram_mb 1213 elapsed_min 278
+step 19900 epoch 2 loss 5.682242 lr 1.665e-5 grad_norm 2.5680 ms 835 vram_mb 1213 elapsed_min 279
+val step 19999 loss 5.783747
+CKPT_WRITTEN step 20000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 20000 epoch 2 loss 5.831017 lr 1.573e-5 grad_norm 2.9403 ms 835 vram_mb 1213 elapsed_min 281
+step 20100 epoch 2 loss 5.701695 lr 1.484e-5 grad_norm 3.0744 ms 842 vram_mb 1213 elapsed_min 282
+step 20200 epoch 2 loss 5.887367 lr 1.397e-5 grad_norm 2.5573 ms 843 vram_mb 1213 elapsed_min 284
+val step 20249 loss 5.783556
+step 20300 epoch 2 loss 5.899235 lr 1.313e-5 grad_norm 2.6996 ms 835 vram_mb 1213 elapsed_min 285
+step 20400 epoch 2 loss 5.898051 lr 1.231e-5 grad_norm 2.7106 ms 835 vram_mb 1213 elapsed_min 286
+val step 20499 loss 5.781297
+step 20500 epoch 2 loss 5.947567 lr 1.152e-5 grad_norm 2.5766 ms 835 vram_mb 1213 elapsed_min 288
+step 20600 epoch 2 loss 5.779581 lr 1.075e-5 grad_norm 2.6847 ms 842 vram_mb 1213 elapsed_min 289
+step 20700 epoch 2 loss 6.057135 lr 1.001e-5 grad_norm 3.2030 ms 842 vram_mb 1213 elapsed_min 291
+val step 20749 loss 5.770414
+step 20800 epoch 2 loss 6.095615 lr 9.295e-6 grad_norm 2.7429 ms 843 vram_mb 1213 elapsed_min 292
+step 20900 epoch 2 loss 5.235022 lr 8.604e-6 grad_norm 3.0730 ms 835 vram_mb 1213 elapsed_min 293
+val step 20999 loss 5.770621
+CKPT_WRITTEN step 21000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 21000 epoch 2 loss 4.963825 lr 7.939e-6 grad_norm 2.6310 ms 835 vram_mb 1213 elapsed_min 295
+step 21100 epoch 2 loss 5.901410 lr 7.301e-6 grad_norm 2.6690 ms 835 vram_mb 1213 elapsed_min 296
+step 21200 epoch 2 loss 5.554049 lr 6.688e-6 grad_norm 3.1129 ms 843 vram_mb 1213 elapsed_min 298
+val step 21249 loss 5.770597
+step 21300 epoch 2 loss 5.984281 lr 6.102e-6 grad_norm 2.5915 ms 843 vram_mb 1213 elapsed_min 299
+step 21400 epoch 2 loss 5.221390 lr 5.542e-6 grad_norm 2.6991 ms 835 vram_mb 1213 elapsed_min 300
+val step 21499 loss 5.767983
+step 21500 epoch 2 loss 5.850944 lr 5.009e-6 grad_norm 2.5985 ms 842 vram_mb 1213 elapsed_min 302
+step 21600 epoch 2 loss 5.897182 lr 4.502e-6 grad_norm 3.0532 ms 835 vram_mb 1213 elapsed_min 303
+step 21700 epoch 2 loss 5.619308 lr 4.022e-6 grad_norm 2.6758 ms 842 vram_mb 1213 elapsed_min 305
+val step 21749 loss 5.765058
+step 21800 epoch 2 loss 5.445296 lr 3.568e-6 grad_norm 2.5501 ms 842 vram_mb 1213 elapsed_min 306
+step 21900 epoch 2 loss 5.352310 lr 3.141e-6 grad_norm 2.5405 ms 843 vram_mb 1213 elapsed_min 308
+val step 21999 loss 5.764237
+CKPT_WRITTEN step 22000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 22000 epoch 2 loss 5.851264 lr 2.742e-6 grad_norm 2.5891 ms 835 vram_mb 1213 elapsed_min 309
+step 22100 epoch 2 loss 5.565622 lr 2.369e-6 grad_norm 2.5563 ms 843 vram_mb 1213 elapsed_min 310
+step 22200 epoch 2 loss 5.603353 lr 2.023e-6 grad_norm 2.5510 ms 835 vram_mb 1213 elapsed_min 312
+val step 22249 loss 5.764460
+step 22300 epoch 2 loss 5.718885 lr 1.704e-6 grad_norm 3.3516 ms 843 vram_mb 1213 elapsed_min 313
+step 22400 epoch 2 loss 5.650658 lr 1.413e-6 grad_norm 2.4733 ms 843 vram_mb 1213 elapsed_min 315
+val step 22499 loss 5.762796
+step 22500 epoch 2 loss 5.741981 lr 1.148e-6 grad_norm 2.5794 ms 842 vram_mb 1213 elapsed_min 316
+step 22600 epoch 2 loss 5.786503 lr 9.114e-7 grad_norm 2.6886 ms 843 vram_mb 1213 elapsed_min 317
+step 22700 epoch 2 loss 5.580108 lr 7.016e-7 grad_norm 2.8444 ms 842 vram_mb 1213 elapsed_min 319
+val step 22749 loss 5.762269
+step 22800 epoch 2 loss 5.828696 lr 5.192e-7 grad_norm 2.8216 ms 835 vram_mb 1213 elapsed_min 320
+step 22900 epoch 2 loss 5.705861 lr 3.641e-7 grad_norm 2.9773 ms 835 vram_mb 1213 elapsed_min 322
+val step 22999 loss 5.762039
+CKPT_WRITTEN step 23000 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+step 23000 epoch 2 loss 5.834411 lr 2.365e-7 grad_norm 2.6110 ms 835 vram_mb 1213 elapsed_min 323
+step 23100 epoch 2 loss 5.113670 lr 1.363e-7 grad_norm 3.3348 ms 843 vram_mb 1213 elapsed_min 324
+step 23200 epoch 2 loss 5.797925 lr 6.349e-8 grad_norm 2.5678 ms 835 vram_mb 1213 elapsed_min 326
+val step 23249 loss 5.761992
+step 23300 epoch 2 loss 5.376035 lr 1.817e-8 grad_norm 2.8170 ms 835 vram_mb 1213 elapsed_min 327
+step 23400 epoch 2 loss 5.665797 lr 3.129e-10 grad_norm 2.9254 ms 835 vram_mb 1213 elapsed_min 329
+step 23414 epoch 2 loss 6.024820 lr 0.000e0 grad_norm 2.9209 ms 843 vram_mb 1213 elapsed_min 329
+CKPT_WRITTEN step 23415 path /kaggle/working/atlas_ckpt.bin bytes 702437376
+train_wall_ms 19761201
+vram_used_after_training_mb 1213
+time_per_step_mean_ms 838
+time_per_step_last_ms 843
+speedup_vs_haswell ~520.2863961813842x (Haswell ~436000 ms/step, batch 4)
+steps_ran 23415
+loss_first 8.988294 loss_last 6.024820 loss_best 4.309597
+loss_delta -2.963473
+grad_norm_max 509.6963
+nonfinite_losses 0
+stopped_early false
+ckpt_path /kaggle/working/atlas_ckpt.bin ckpt_bytes 702437376
+final_step 23415
+T4_TRAIN_OK
+T4_ASCENT_OK
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658314752  1171820544  7979388928     2056192 24986427392 32486494208
+Swap:              0           0           0
+
+
+[exit 0]
+$ nvidia-smi
+Mon Oct 12 23:15:35 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   76C    P0             43W /   70W |       0MiB /  15360MiB |      1%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   37C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+[exit 0]

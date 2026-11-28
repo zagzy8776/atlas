@@ -1,0 +1,106 @@
+{
+  // ── Atlas — tasks (crate-folder copy) ───────────────────────────────────────
+  // This copy is for when VS Code has the CRATE folder open
+  // (`realssabot-main`) rather than its parent. Working directories are
+  // `${workspaceFolder}` here instead of `${workspaceFolder}/realssabot-main`.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "atlas: check (all targets)",
+      "detail": "Fast type-check of the whole crate including tests. Start here.",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["check", "--all-targets"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "atlas: test (all)",
+      "detail": "Full suite. Needs no database.",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["test", "--all-targets"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "atlas: test (C0 chain only)",
+      "detail": "The Phase C0 end-to-end enforcement chain.",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["test", "--all-targets", "chain_tests", "--", "--nocapture"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "atlas: WATCH the C0 enforcement walkthrough",
+      "detail": "Prints each layer's actual decision, then asserts it. No DB needed.",
+      "type": "shell",
+      "command": "cargo",
+      "args": [
+        "test",
+        "--all-targets",
+        "c0_enforcement_walkthrough",
+        "--",
+        "--nocapture"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "atlas: run server (needs NEON_DB_1..6)",
+      "detail": "Exits with code 2 unless all six shard URLs are set. See .env.example.",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["run", "--bin", "atlas-engine"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "RUST_LOG": "atlas_engine=info" }
+      },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "atlas: TALK to ATLAS (terminal chat, release)",
+      "detail": "Terminal REPL. Local Transformer only; binds no port. RELEASE build: a debug build is roughly 10-50x slower on a 50M-param transformer. Type /help for commands.",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["run", "--release", "--bin", "atlas-engine", "--", "--chat"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "RUST_LOG": "atlas_engine=warn" }
+      },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "atlas: SET UP local memory (Postgres, needs elevation)",
+      "detail": "Points NEON_DB_1..6 at local PostgreSQL 18 with a dedicated 'atlas' role. Temporarily adds a localhost-only trust rule to pg_hba.conf and ALWAYS restores it. Requires an elevated VS Code.",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/setup_local_memory.ps1"
+      ],
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+    {
+      "label": "atlas: prove boot refuses without shards",
+      "detail": "Shows the verified fail-fast behaviour (exit 2, no silent degradation).",
+      "type": "shell",
+      "command": "cargo",
+      "args": [
+        "test",
+        "--all-targets",
+        "the_shard_set_is_named_and_complete_or_absent",
+        "--",
+        "--nocapture"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$rustc"]
+    }
+  ]
+}

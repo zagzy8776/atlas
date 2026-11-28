@@ -1,0 +1,54 @@
+==============================================================================
+CHORE c1  slug amadiisdore/atlas-t4-siege-a  parent (cold start)
+  steps 0 -> at most 33,000 (the checkpoint, not this plan, decides where it ends)
+==============================================================================
+GATE 1 quota: 0.00 GPU-h committed in the rolling 7 days, allowance 28, this chore costs 8.20
+GATE 1 PASS — 19.80 GPU-h of headroom after this chore
+GATE 2 session contract from kaggle_data\atlas-session-103full\atlas_session.json:
+    ATLAS_TOTAL = 496713
+    ATLAS_STEPS = 33000
+    ATLAS_MAX_MINUTES = 470
+    ATLAS_LR = 3e-4
+    ATLAS_WARMUP = 200
+    ATLAS_VAL_SEGS = 16
+    ATLAS_HB_EVERY = 2000
+GATE 2 PASS — one global cosine, and the graceful stop agrees with the chunk length
+GATE 3 parent: none — this is the cold start of the campaign
+MATERIALIZED t4_ascent\siege_chunks\c1  engine sha f38d5b5ce2f98de8
+    id             amadiisdore/atlas-t4-siege-a
+    dataset_sources['amadiisdore/atlas-t4-103-full-v1', 'amadiisdore/atlas-session-103full']
+    kernel_sources []   <- the chain edge
+==============================================================================
+KERNEL amadiisdore/atlas-t4-siege-a  (Atlas T4 Siege A)
+  code_file ascent.py  gpu=True  internet=True  private=True
+  dataset_sources ['amadiisdore/atlas-t4-103-full-v1', 'amadiisdore/atlas-session-103full']
+  kernel_sources []
+  code_file parses OK (135,214 bytes)
+  ascent.py knows 17 session keys; script defaults {"ATLAS_CKPT_EVERY": "500", "ATLAS_LOG_EVERY": "50", "ATLAS_LR": "3e-4", "ATLAS_VAL_EVERY": "250", "ATLAS_VAL_SEGS": "1", "ATLAS_WARMUP": "200"}
+  dataset amadiisdore/atlas-t4-103-full-v1 -> kaggle_data\atlas-103-full-v1
+  dataset amadiisdore/atlas-session-103full -> kaggle_data\atlas-session-103full
+    session from amadiisdore/atlas-session-103full: {"ATLAS_CKPT_EVERY": 1000, "ATLAS_HB_DATASET": "amadiisdore/atlas-t4-heartbeat", "ATLAS_HB_EVERY": 2000, "ATLAS_HB_MAX": 24, "ATLAS_LOG_EVERY": 100, "ATLAS_LR": "3e-4", "ATLAS_MAX_MINUTES": 470, "ATLAS_SEED": 1337, "ATLAS_SHARD": "/kaggle/input/datasets/amadiisdore/atlas-t4-103-full-v1/wikitext103.shard.bin", "ATLAS_STEPS": 33000, "ATLAS_TOTAL": 496713, "ATLAS_VAL_EVERY": 1000, "ATLAS_VAL_SEGS": 16, "ATLAS_WARMUP": 200}
+    shard wikitext103.shard.bin (from amadiisdore/atlas-t4-103-full-v1): 127,162,547 tokens, vocab 8000, fingerprint fe79f45ee334796d
+    geometry: 496729 segments, val_segs 16, train 496713/epoch, tokens/epoch 127,158,528
+    ARITHMETIC: 33000 steps = 0.07 epochs (~7.70 h at 840 ms/step, budget 470 min)
+------------------------------------------------------------------------------
+RESOLVED ENV (14 of 17 keys set; unset -> engine default):
+  ATLAS_CKPT_EVERY = 1000
+  ATLAS_HB_DATASET = amadiisdore/atlas-t4-heartbeat
+  ATLAS_HB_EVERY = 2000
+  ATLAS_HB_MAX = 24
+  ATLAS_LOG_EVERY = 100
+  ATLAS_LR = 3e-4
+  ATLAS_MAX_MINUTES = 470
+  ATLAS_SEED = 1337
+  ATLAS_SHARD = /kaggle/input/datasets/amadiisdore/atlas-t4-103-full-v1/wikitext103.shard.bin
+  ATLAS_STEPS = 33000
+  ATLAS_TOTAL = 496713
+  ATLAS_VAL_EVERY = 1000
+  ATLAS_VAL_SEGS = 16
+  ATLAS_WARMUP = 200
+  (unset, engine defaults apply: ['ATLAS_HB_CHUNK', 'ATLAS_MOMENT_CONTROL', 'ATLAS_RESUME'])
+------------------------------------------------------------------------------
+PREFLIGHT PASS — metadata, slugs, session keys, shard and arithmetic all agree
+
+DRY_RUN — every gate passed, nothing was pushed, no quota spent

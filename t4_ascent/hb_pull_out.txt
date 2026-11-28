@@ -1,0 +1,19 @@
+HB_REPLAY hb_fixture (no download)
+==============================================================================
+HEARTBEAT amadiisdore/atlas-t4-heartbeat
+==============================================================================
+  train points    3   val points   2
+  steps        1,000 -> 3,000   (epoch 0, 4 min)
+  train loss   7.2 -> 6.1
+  ms/step      845 median
+  held-out     best 6.500000 @ step 3,000   last 6.500000
+  to horizon   30,000 steps left ≈ 7.04 GPU-h (~0.3 days at 24 h/day)
+  pulse health 3 published, 1 failed
+  last pulse   pulse 3 step 3000 rc=1 403 Forbidden
+  PROBE REPORT:
+    kaggle_cli: {'ok': True, 'detail': 'Kaggle API 2.2.4'}
+    kaggle_secrets_module: {'ok': True, 'detail': '/opt/kaggle_secrets.py'}
+    secret_names: {'ok': True, 'detail': ['KAGGLE_API_TOKEN']}
+    credential: {'ok': True, 'detail': 'secret, len=32'}
+    dataset_publish: {'ok': True, 'detail': 'Successfully created version 2'}
+HB_SUMMARY {"dataset": "amadiisdore/atlas-t4-heartbeat", "dest": "hb_fixture", "elapsed_min": 4, "epoch_last": 0, "hours_left": 7.04, "loss_first": 7.2, "loss_last": 6.1, "ms_median": 845, "step_first": 1000, "step_last": 3000, "steps_left": 30000, "train_points": 3, "val_best": 6.5, "val_best_step": 3000, "val_last": 6.5, "val_points": 2}

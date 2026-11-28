@@ -1,0 +1,580 @@
+kernel: amadiisdore/atlas-t4-generalize dir: kaggle_t4_generalize
+PUSH: 0
+Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/amadiisdore/atlas-t4-generalize
+[poll 0] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 1] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 2] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 3] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 4] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 5] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 6] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 7] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 8] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 9] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 10] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 11] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 12] chars=0 done=False status="nd closed connection without response'))" | 
+[poll 13] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 14] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 15] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 16] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 17] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 18] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 19] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 20] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 21] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 22] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 23] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 24] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 25] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 26] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 27] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 28] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 29] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 30] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 31] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 32] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 33] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 34] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 35] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 36] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 37] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 38] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 39] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 40] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 41] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 42] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 43] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 44] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 45] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 46] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 47] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 48] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 49] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 50] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 51] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 52] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 53] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 54] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 55] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 56] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 57] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 58] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 59] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 60] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 61] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 62] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 63] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 64] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 65] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 66] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 67] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 68] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 69] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 70] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 71] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 72] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 73] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 74] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 75] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 76] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 77] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 78] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 79] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 80] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 81] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 82] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 83] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 84] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 85] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 86] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 87] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 88] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 89] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 90] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 91] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 92] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 93] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 94] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 95] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 96] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 97] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 98] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 99] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 100] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 101] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 102] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 103] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 104] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 105] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 106] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 107] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 108] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 109] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 110] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 111] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 112] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 113] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 114] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 115] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 116] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 117] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 118] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 119] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 120] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 121] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 122] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 123] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 124] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 125] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 126] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 127] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 128] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 129] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 130] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 131] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 132] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 133] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 134] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 135] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 136] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 137] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 138] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 139] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 140] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 141] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 142] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 143] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 144] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 145] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 146] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 147] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 148] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 149] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 150] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 151] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 152] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 153] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 154] chars=0 done=False status="com timed out. (connect timeout=None)'))" | 
+[poll 155] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 156] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 157] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 158] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 159] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 160] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 161] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 162] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 163] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 164] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 165] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 166] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 167] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 168] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 169] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 170] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 171] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 172] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 173] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 174] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 175] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 176] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 177] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 178] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 179] chars=0 done=False status='m\' ([Errno 11001] getaddrinfo failed)"))' | 
+[poll 180] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 181] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 182] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 183] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 184] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 185] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 186] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 187] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 188] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 189] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 190] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 191] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 192] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 193] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 194] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 195] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 196] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 197] chars=0 done=False status="com timed out. (connect timeout=None)'))" | 
+[poll 198] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 199] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 200] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 201] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 202] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 203] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 204] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 205] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 206] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 207] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 208] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 209] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 210] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 211] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 212] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 213] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 214] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 215] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 216] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 217] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 218] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 219] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 220] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 221] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 222] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 223] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 224] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 225] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 226] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 227] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 228] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 229] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 230] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 231] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 232] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 233] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 234] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 235] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 236] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 237] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 238] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 239] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 240] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 241] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 242] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 243] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 244] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 245] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 246] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 247] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 248] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 249] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 250] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 251] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 252] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 253] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 254] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 255] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 256] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 257] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 258] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 259] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 260] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 261] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 262] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 263] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 264] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 265] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 266] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 267] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 268] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 269] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 270] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 271] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 272] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 273] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 274] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 275] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 276] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 277] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 278] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 279] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 280] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 281] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 282] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 283] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 284] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 285] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 286] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 287] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 288] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 289] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 290] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 291] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 292] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 293] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 294] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 295] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 296] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 297] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 298] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 299] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 300] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 301] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 302] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 303] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 304] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 305] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 306] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 307] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 308] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 309] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 310] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 311] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 312] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 313] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 314] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 315] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 316] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 317] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 318] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 319] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 320] chars=0 done=False status="com timed out. (connect timeout=None)'))" | 
+[poll 321] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 322] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 323] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 324] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 325] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 326] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 327] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 328] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 329] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 330] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 331] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 332] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 333] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 334] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 335] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 336] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 337] chars=92473 done=True status='has status "KernelWorkerStatus.COMPLETE"' | step 23415
+========================================================================
+--- XRAY_VERDICT @ 14977 ---
+logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ──────────────────────────
+--- cpu_loss @ 14692 ---
+─────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+───────────
+--- gpu_loss @ 14855 ---
+��──
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+─────────────────────────────────────────────────────────────────�
+--- abs_diff_vs_cpu @ 32804 ---
+VERY=1000 ATLAS_VAL_EVERY=250 ATLAS_VAL_SEGS=8 ATLAS_LR=3e-4 ATLAS_WARMUP=200 ATLAS_TOTAL=23415 LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+shard_tokens 2000128
+model_params 58536448
+cpu_reference_loss 8.986644
+engine_upload_ms 421
+vram_free_after_upload_mb 13738
+gpu_loss_step0 8.986644 abs_diff_vs_cpu 0.000000
+LOSS_PARITY_OK diff=0.000000
+training_steps 23415 from_step 0 lr 0.0003 warmup 200 total 23415 beta2 0.98 wd 0.1 clip 1
+data segments_per_epoch 7805 tokens_per_epoch 1998080 shard_tokens 2000128 val_segments 8 val_tokens 2048
+ckpt_path /kaggle/working/atlas_ckpt.bin every 1000 max_minutes 420
+val step 0 loss 8.987316 pre_training
+epoch 0 begins at step 0
+step 0 epoch 0 loss 8.988294 lr 1.500e-6 grad_norm 1.1854 ms 843 vram_mb 1213 elapsed_min 0
+step 100 epoch 0 loss 7.884065 lr 1.515e-4 grad_norm 1.7370 ms 835 vram_mb 1213 elapsed_min 1
+step 200 epoch 0 loss 8.077757 lr 3.000e-4 grad_norm 2.5864 ms 835 vram_mb 1213 elapsed_min 2
+val step 249 loss 8.003483
+step 300 epoch 0 loss 7.932389 lr 3.000e-4 grad_norm 2.0086 ms 843 vram_mb 1213 elapsed_min 4
+step 400 epoch 0 loss 7.917706 lr 2.999e-4 grad_norm 1.8036 ms 835 vram_mb 1213 elapsed_min 5
+val step 499 loss 7.821308
+step 500 epoch 0 loss 7.636937 lr 2.999e-4 grad_norm 8.7161 ms 835 vram_mb 1213 elapsed_min 7
+step 600 epoch 0 loss 7.951544 lr 2.998e-4 grad_norm 12.0856 ms 835 vram_mb 1213 elapsed_min 8
+step 700 epoch 0 loss 7.633737 lr 2.997e-4 grad_norm 1.8733 ms 842 vram_mb 1213 elapsed_min 9
+val step 749 
+--- TARGET_STREAM @ 15777 ---
+──────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_abs_diff=2.384e-7 at[3615]
+  L0 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[105227]
+  L0 k (post-rope)             PASS  max_abs_diff=3.539e-8 at[108523]
+  L0 v                         PASS  max_abs_diff=3.166e-8 at[85490]
+  L0 attn                      PASS  max_abs_diff=2.049e-8 at[128]
+  L0 xm (attn+skip)            PASS  max_abs_diff=1.164e-10 at[9]
+  L0 n2 (rms2)                 PASS  max_abs_diff=2.980e-7 at[95]
+  L0 g (w1)                    PASS  max_abs_diff=4.470e-8 at[415719]
+  L0 u (w3)                    PASS  max_abs_diff=4.470e-8 at[183139]
+  L0 gate (swiglu)             PASS  max_abs_diff=6.985e-10 at[4
+--- final_norm ( @ 14466 ---
+11 g (w1)                   PASS  max_abs_diff=4.843e-8 at[36242]
+  L11 u (w3)                   PASS  max_abs_diff=4.657e-8 at[66206]
+  L11 gate (swiglu)            PASS  max_abs_diff=5.530e-10 at[88889]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r]
+--- logits (output_proj) @ 14577 ---
+diff=4.657e-8 at[66206]
+  L11 gate (swiglu)            PASS  max_abs_diff=5.530e-10 at[88889]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  
+--- T4_ASCENT @ 15140 ---
+ect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986645
+  |gpu-cpu_ok| = 9.537e-7  |gpu-cpu_ident| = 2.275e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 9.537e-7. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_ab
+========================================================================
+tail:
+0 |
+| N/A   37C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+CKPT_FILE /kaggle/working/atlas_ckpt.bin bytes=702438312
+ASCENT_LOG_WRITTEN /kaggle/working/ascent_output.txt
+ASCENT_OK
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 500724 bytes to __results__.html
+

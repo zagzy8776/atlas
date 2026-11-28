@@ -1,0 +1,277 @@
+kernel: amadiisdore/atlas-t4-ascent
+POLL_ONLY
+[poll 0] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 1] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 2] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 3] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 4] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 5] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 6] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 7] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 8] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 9] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 10] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 11] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 12] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 13] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 14] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 15] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 16] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 17] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 18] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 19] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 20] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 21] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 22] chars=0 terminal=False status='sdore/atlas-t4-ascent has status "KernelWorkerStatus.QUEUED"'
+[poll 23] chars=0 terminal=False status='dore/atlas-t4-ascent has status "KernelWorkerStatus.RUNNING"'
+[poll 24] chars=0 terminal=False status='ore/atlas-t4-ascent has status "KernelWorkerStatus.COMPLETE"'
+[poll 25] chars=31531 terminal=True status='ore/atlas-t4-ascent has status "KernelWorkerStatus.COMPLETE"'
+========================================================================
+--- XRAY_VERDICT @ 14524 ---
+logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986642
+  |gpu-cpu_ok| = 1.907e-6  |gpu-cpu_ident| = 2.278e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 1.907e-6. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ──────────────────────────
+--- cpu_loss @ 14239 ---
+─────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986642
+  |gpu-cpu_ok| = 1.907e-6  |gpu-cpu_ident| = 2.278e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 1.907e-6. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+───────────
+--- gpu_loss @ 14402 ---
+��──
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986642
+  |gpu-cpu_ok| = 1.907e-6  |gpu-cpu_ident| = 2.278e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 1.907e-6. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+─────────────────────────────────────────────────────────────────�
+--- abs_diff_vs_cpu @ 28186 ---
+HARD=/kaggle/input/datasets/amadiisdore/atlas-wikitext-chunk/wikitext100k.shard.bin ATLAS_STEPS=5 LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH ./target/release/t4_ascent 2>&1
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+shard_tokens 97622
+model_params 58536448
+cpu_reference_loss 8.986644
+engine_upload_ms 445
+vram_free_after_upload_mb 13738
+gpu_loss_step0 8.986643 abs_diff_vs_cpu 0.000001
+LOSS_PARITY_OK diff=0.000001
+training_steps 5 lr 0.0003 beta2 0.98 wd 0.1 clip 1
+step 0 loss 17.973289 grad_norm 1.1783 ms 872
+step 1 loss 26.951670 grad_norm 1.3826 ms 828
+step 2 loss 35.963654 grad_norm 94.2426 ms 828
+step 3 loss 44.913139 grad_norm 3.7872 ms 828
+step 4 loss 53.809406 grad_norm 1.6976 ms 833
+train_wall_ms 4191
+vram_used_after_training_mb 1213
+time_per_step_mean_ms 837
+time_per_step_last_ms 833
+speedup_vs_haswell ~520.9080047789726x (Haswell ~436000 ms/step, batch 4)
+T4_ASCENT_OK
+
+
+[cmd] free -b
+               total        used        free      shared  buff/cache   available
+Mem:     33658310656  1440882688 25749995520     2179072  6947020800 32217427968
+Swap:              0           0           0
+
+
+[cmd] nvidia-smi
+Mon Oct 12 14:22:41 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pw
+--- TARGET_STREAM @ 15324 ---
+──────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_abs_diff=2.384e-7 at[3615]
+  L0 q (post-rope)             PASS  max_abs_diff=3.912e-8 at[105227]
+  L0 k (post-rope)             PASS  max_abs_diff=3.539e-8 at[108523]
+  L0 v                         PASS  max_abs_diff=3.166e-8 at[85490]
+  L0 attn                      PASS  max_abs_diff=2.049e-8 at[128]
+  L0 xm (attn+skip)            PASS  max_abs_diff=1.164e-10 at[9]
+  L0 n2 (rms2)                 PASS  max_abs_diff=2.980e-7 at[95]
+  L0 g (w1)                    PASS  max_abs_diff=4.470e-8 at[415719]
+  L0 u (w3)                    PASS  max_abs_diff=4.470e-8 at[183139]
+  L0 gate (swiglu)             PASS  max_abs_diff=6.985e-10 at[4
+--- final_norm ( @ 14013 ---
+11 g (w1)                   PASS  max_abs_diff=4.843e-8 at[36242]
+  L11 u (w3)                   PASS  max_abs_diff=4.657e-8 at[66206]
+  L11 gate (swiglu)            PASS  max_abs_diff=5.530e-10 at[88889]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986642
+  |gpu-cpu_ok| = 1.907e-6  |gpu-cpu_ident| = 2.278e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 1.907e-6. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r]
+--- logits (output_proj) @ 14124 ---
+diff=4.657e-8 at[66206]
+  L11 gate (swiglu)            PASS  max_abs_diff=5.530e-10 at[88889]
+── Head ────────────────────────────────────────────────────────────
+  final_norm (rms_final)       PASS  max_abs_diff=5.960e-7 at[15324]  (prefix 130560 of cpu=130560 gpu=131072)
+  logits (output_proj)         PASS  max_abs_diff=2.608e-8 at[126838]  (prefix 2040000 of cpu=2040000 gpu=2048000)
+  cpu_loss (next-token, ln)      = 8.986644   (expect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986642
+  |gpu-cpu_ok| = 1.907e-6  |gpu-cpu_ident| = 2.278e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 1.907e-6. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  
+--- T4_ASCENT @ 14687 ---
+ect ~ln(VOCAB)≈8.9872)
+  cpu_loss (identity, ln)        = 8.988920
+  cpu_loss (next-token, ln2*ln)  = 6.240020
+  gpu_loss (live engine)         = 8.986642
+  |gpu-cpu_ok| = 1.907e-6  |gpu-cpu_ident| = 2.278e-3  |gpu-cpu_lse| = 2.747e0
+
+XRAY_VERDICT: GREEN_LIGHT
+  All 12 layers + final_norm + logits PASS and gpu_loss tracks the
+  next-token ln(sum) reference to 1.907e-6. The lse+target fix holds.
+T4_ASCENT_OK
+
+
+device Tesla T4 cc 7.5
+vram_total_mb 14911 vram_free_before_mb 14806
+XRAY segment_len 256 (SEQ=256)
+── BUFFER AUDIT: target stream ───────────────────────────────────
+  engine.s = 256  p = s-1 = 255  d_ids.len() = 256
+  first 12 GPU targets (d_ids[0..]):   [3340, 106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331]
+  first 12 kernel targets (tokens[r+1]): [106, 197, 141, 32, 1060, 1815, 506, 623, 611, 3204, 2331, 369]
+  d_ids[r] == tokens[r]   (expected: raw segment):   255/255
+  d_ids[r] == tokens[r+1] (host pre-shifted?):      0/255
+  TARGET_STREAM_OK: `ids` holds the raw segment; ce_allpos_bwd reads targets[row+1]
+────────────────────────────────────────────────────────────────────
+── Layer boundaries (tol 1e-3) ─────────────────────────────────────
+  Embed -> layer0 input        PASS  max_abs_diff=0.000e0 at[0]
+── Layer 0 ──
+  L0 n1 (rms1)                 PASS  max_ab
+========================================================================
+tail:
+       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   51C    P8             15W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+
+ASCENT_LOG_WRITTEN /kaggle/working/ascent_output.txt
+ASCENT_OK
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 410913 bytes to __results__.html
+

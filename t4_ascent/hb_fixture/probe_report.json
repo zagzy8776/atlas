@@ -1,0 +1,7 @@
+{
+ "kaggle_cli": {"ok": true, "detail": "Kaggle API 2.2.4"},
+ "kaggle_secrets_module": {"ok": true, "detail": "/opt/kaggle_secrets.py"},
+ "secret_names": {"ok": true, "detail": ["KAGGLE_API_TOKEN"]},
+ "credential": {"ok": true, "detail": "secret, len=32"},
+ "dataset_publish": {"ok": true, "detail": "Successfully created version 2"}
+}

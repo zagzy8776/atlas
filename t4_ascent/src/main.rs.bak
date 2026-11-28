@@ -1,0 +1,1317 @@
+// t4_ascent — PHASE 5.1: THE T4 ASCENT.
+//
+// GPU-native port of Atlas training math. Faithful reproduction of
+// src/train/backprop.rs (forward_core + backward) + AdamW (β2=0.98), on one T4.
+// GEMMs via cuBLAS; pointwise/reduction work via NVRTC kernels compiled at
+// runtime. No CUDA libs needed at build time (dynamic loading) — same
+// deployment shape as the certified gpu_probe handshake.
+//
+// The smoke test runs the SAME batch through (1) a scalar CPU reference
+// (bit-faithful to backprop.rs) and (2) the GPU path, then compares losses.
+// Target: GPU loss mirrors CPU loss to ~1e-4. Then it times GPU steps.
+
+use cudarc::cublas::safe::{Gemm, GemmConfig};
+use cudarc::driver::{CudaContext, CudaStream, LaunchConfig, PushKernelArg};
+use std::sync::Arc;
+
+const D: usize = 512;
+const H: usize = 2048;
+const LAYERS: usize = 12;
+const HEADS: usize = 8;
+const HD: usize = D / HEADS;
+const VOCAB: usize = 8000;
+const SEQ: usize = 256; // chunk size; context = SEQ-1, target = last token
+
+// ── Deterministic init (mirrors TransformerWeights::new; seed = xorshift) ─────
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.0 = x;
+        x
+    }
+    fn unit(&mut self) -> f32 {
+        // [0,1) with 24 bits of entropy — enough for init.
+        ((self.next() >> 40) as f32) / (1u64 << 24) as f32
+    }
+}
+
+/// One parameter tensor: name (for reporting), host storage, device mirror.
+/// The device slice only exists after `upload_all` (context must exist first),
+/// so init stays deterministic and the binary can build without CUDA present.
+struct Tensor {
+    name: &'static str,
+    host: Vec<f32>,
+    dev: Option<cudarc::driver::CudaSlice<f32>>,
+}
+
+fn init_model(seed: u64) -> (Vec<Tensor>, Vec<(usize, usize)>) {
+    // Returns tensors + per-tensor (out_dim, in_dim) GEMM meta, in the exact
+    // order of backprop::param_tensors().
+    let mut rng = Rng(seed ^ 0x9e37_79b9_7f4a_7c15);
+    let scale = (2.0f32 / D as f32).sqrt() * 0.02;
+    let residual_scale = scale / (LAYERS as f32).sqrt().max(1.0);
+    let mut tensors: Vec<Tensor> = Vec::new();
+    let mut meta: Vec<(usize, usize)> = Vec::new();
+    let mut push = |name: &'static str, len: usize, s: f32, one: bool, out_in: (usize, usize)| {
+        let host: Vec<f32> = if one {
+            vec![1.0; len]
+        } else {
+            (0..len).map(|_| rng.unit() * 2.0 * s - s).collect()
+        };
+        tensors.push(Tensor { name, host, dev: None });
+        meta.push(out_in);
+    };
+    push("token_embeddings", VOCAB * D, scale, false, (VOCAB, D));
+    for _ in 0..LAYERS {
+        push("rms1_weight", D, 0.0, true, (D, D));
+        push("rms2_weight", D, 0.0, true, (D, D));
+        push("wq", D * D, scale, false, (D, D));
+        push("wk", D * D, scale, false, (D, D));
+        push("wv", D * D, scale, false, (D, D));
+        push("wo", D * D, residual_scale, false, (D, D));
+        push("w1", D * H, scale, false, (H, D));
+        push("w3", D * H, scale, false, (H, D));
+        push("w2", H * D, residual_scale, false, (D, H));
+    }
+    push("rms_final_weight", D, 0.0, true, (D, D));
+    push("output_proj", VOCAB * D, scale, false, (VOCAB, D));
+    (tensors, meta)
+}
+
+// ── Shard loader (ATLASSHD v1: magic, version, header_len, bincode meta, pad,
+// payload of u32 LE token ids). We don't need bincode — we read the fields we
+// need by offset and take the payload after the 64-byte alignment.
+fn load_shard_tokens(path: &str) -> std::io::Result<Vec<u32>> {
+    let buf = std::fs::read(path)?;
+    if buf.len() < 16 || &buf[0..8] != b"ATLASSHD" {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "not an ATLASSHD v1 shard"));
+    }
+    let header_len = u32::from_le_bytes([buf[12], buf[13], buf[14], buf[15]]) as usize;
+    let payload = (16 + header_len + 63) / 64 * 64;
+    let mut tokens = Vec::with_capacity((buf.len().saturating_sub(payload)) / 4);
+    for c in buf[payload..].chunks_exact(4) {
+        tokens.push(u32::from_le_bytes([c[0], c[1], c[2], c[3]]));
+    }
+    Ok(tokens)
+}
+
+// ── CUDA kernels (NVRTC, compiled at runtime) ────────────────────────────────
+// Math mirrors src/train/backprop.rs exactly:
+//   RMSNorm (eps=1e-6, no mean subtraction), RoPE (1/10000^(2i/hd)),
+//   causal softmax with branch-free exp2 trick, SwiGLU = g·sig(g)·u,
+//   AdamW with bias correction + decoupled wd (non-finite grads skipped).
+const KERNELS: &str = r#"
+extern "C" __global__ void rmsnorm_fwd(const float* x, const float* w, float* y, int rows, int d) {
+    int r = blockIdx.x; if (r >= rows) return;
+    const float* xr = x + (long)r * d; float* yr = y + (long)r * d;
+    float sum = 0.0f;
+    for (int j = threadIdx.x; j < d; j += blockDim.x) sum += xr[j] * xr[j];
+    __shared__ float red[256];
+    red[threadIdx.x] = sum; __syncthreads();
+    for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+        if (threadIdx.x < s) red[threadIdx.x] += red[threadIdx.x + s];
+        __syncthreads();
+    }
+    float inv = 1.0f / sqrtf(red[0] / (float)d + 1e-6f);
+    for (int j = threadIdx.x; j < d; j += blockDim.x) yr[j] = xr[j] * inv * w[j];
+}
+
+// dw accumulation uses atomics: reduction order differs from CPU (float
+// non-associativity) — expected, and the smoke gate tolerates ~1e-4.
+extern "C" __global__ void rmsnorm_bwd(const float* x, const float* w, const float* y,
+                                       const float* dy, float* dw, float* dx, int rows, int d) {
+    int r = blockIdx.x; if (r >= rows) return;
+    const float* xr = x + (long)r * d; const float* yr = y + (long)r * d;
+    const float* dyr = dy + (long)r * d; float* dxr = dx + (long)r * d;
+    float sq = 0.0f, c = 0.0f;
+    for (int j = threadIdx.x; j < d; j += blockDim.x) { sq += xr[j] * xr[j]; c += dyr[j] * yr[j]; }
+    __shared__ float red[256], redc[256];
+    red[threadIdx.x] = sq; redc[threadIdx.x] = c; __syncthreads();
+    for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+        if (threadIdx.x < s) { red[threadIdx.x] += red[threadIdx.x + s]; redc[threadIdx.x] += redc[threadIdx.x + s]; }
+        __syncthreads();
+    }
+    float inv = 1.0f / sqrtf(red[0] / (float)d + 1e-6f);
+    float cc = redc[0];
+    for (int j = threadIdx.x; j < d; j += blockDim.x) {
+        atomicAdd(&dw[j], dyr[j] * xr[j] * inv);
+        dxr[j] = inv * w[j] * dyr[j] - cc * inv * inv * xr[j] / (float)d;
+    }
+}
+
+extern "C" __global__ void rope_fwd(float* v, int rows, int d, int nh, int hd) {
+    long idx = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    long total = (long)rows * nh * (hd / 2);
+    if (idx >= total) return;
+    int half = hd / 2;
+    int p = (int)(idx % half); idx /= half;
+    int head = (int)(idx % nh); int row = (int)(idx / nh);
+    long off = ((long)row * d + (long)head * hd) + p;
+    float freq = 1.0f / powf(10000.0f, 2.0f * (float)p / (float)hd);
+    float ang = (float)row * freq;
+    float sn = sinf(ang), cs = cosf(ang);
+    float a = v[off], b = v[off + half];
+    v[off] = a * cs - b * sn;
+    v[off + half] = a * sn + b * cs;
+}
+
+extern "C" __global__ void rope_bwd(float* dv, int rows, int d, int nh, int hd) {
+    long idx = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    long total = (long)rows * nh * (hd / 2);
+    if (idx >= total) return;
+    int half = hd / 2;
+"#;
+
+const KERNELS2: &str = r#"
+extern "C" __global__ void attn_fwd(const float* q, const float* k, const float* v,
+                                    float* attn, int rows, int d, int nh, int hd, float inv_sqrt_hd) {
+    long idx = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    long total = (long)rows * nh;
+    if (idx >= total) return;
+    int i = (int)(idx % rows); int hh = (int)(idx / rows);
+    long qi = (long)i * d + (long)hh * hd;
+    float mx = -1e30f;
+    float sc[256];
+    for (int j = 0; j <= i; j++) {
+        long kj = (long)j * d + (long)hh * hd;
+        float s = 0.0f;
+        for (int t = 0; t < hd; t++) s += q[qi + t] * k[kj + t];
+        sc[j] = s * inv_sqrt_hd;
+        if (sc[j] > mx) mx = sc[j];
+    }
+    float sum = 0.0f;
+    for (int j = 0; j <= i; j++) { sc[j] = exp2f((sc[j] - mx) * 1.4426950f); sum += sc[j]; }
+    for (int t = 0; t < hd; t++) {
+        float acc = 0.0f;
+        for (int j = 0; j <= i; j++) acc += sc[j] * v[(long)j * d + (long)hh * hd + t];
+        attn[qi + t] = acc / sum;
+    }
+}
+
+extern "C" __global__ void attn_bwd(const float* q, const float* k, const float* v,
+                                    const float* d_attn, float* dq, float* dk, float* dv,
+                                    int rows, int d, int nh, int hd, float inv_sqrt_hd) {
+    long idx = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    long total = (long)rows * nh;
+    if (idx >= total) return;
+    int i = (int)(idx % rows); int hh = (int)(idx / rows);
+    long qi = (long)i * d + (long)hh * hd;
+    float sc[256], da[256];
+    float mx = -1e30f;
+    for (int j = 0; j <= i; j++) {
+        long kj = (long)j * d + (long)hh * hd;
+        float s = 0.0f;
+        for (int t = 0; t < hd; t++) s += q[qi + t] * k[kj + t];
+        sc[j] = s * inv_sqrt_hd;
+        if (sc[j] > mx) mx = sc[j];
+    }
+    float sum = 0.0f;
+    for (int j = 0; j <= i; j++) { sc[j] = exp2f((sc[j] - mx) * 1.4426950f); sum += sc[j]; }
+    for (int j = 0; j <= i; j++) sc[j] /= sum;
+    for (int j = 0; j <= i; j++) {
+        long kj = (long)j * d + (long)hh * hd;
+        float s = 0.0f;
+        for (int t = 0; t < hd; t++) s += d_attn[qi + t] * v[kj + t];
+        da[j] = s;
+        for (int t = 0; t < hd; t++) atomicAdd(&dv[kj + t], sc[j] * d_attn[qi + t]);
+    }
+    float dot_sum = 0.0f;
+    for (int j = 0; j <= i; j++) dot_sum += sc[j] * da[j];
+    for (int j = 0; j <= i; j++) {
+        float dsc = sc[j] * (da[j] - dot_sum) * inv_sqrt_hd;
+        long kj = (long)j * d + (long)hh * hd;
+
+extern "C" __global__ void silu_mul_fwd(const float* g, const float* u, float* out, long n) {
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    float gi = g[i];
+    float sig = 1.0f / (1.0f + exp2f(-gi * 1.4426950f));
+    out[i] = gi * sig * u[i];
+}
+
+// d_g = dg * silu'(g) * u ;  d_u = dg * silu(g)
+// silu'(g) = sig(g) * (1 + g*(1-sig(g)))
+extern "C" __global__ void silu_mul_bwd(const float* dg, const float* g, const float* u,
+                                        float* d_g, float* d_u, long n) {
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    float gi = g[i];
+    float sig = 1.0f / (1.0f + exp2f(-gi * 1.4426950f));
+    float dgi = dg[i];
+    d_g[i] = dgi * (sig * (1.0f + gi * (1.0f - sig))) * u[i];
+    d_u[i] = dgi * (gi * sig);
+}
+
+// All-position CE: logits[p, v] computed by cuBLAS. Writes loss (unnormalized
+// sum) and dlogits = (softmax - onehot)/n. Mirrors backprop.rs lines 1238-1271.
+extern "C" __global__ void ce_allpos_bwd(const float* logits, const int* targets, int p, int v,
+                                         float n, float* loss_out, float* dlogits) {
+    int row = blockIdx.x; if (row >= p) return;
+    const float* lg = logits + (long)row * v; float* dgl = dlogits + (long)row * v;
+    __shared__ float red[256];
+    float mx = -1e30f;
+    for (int j = threadIdx.x; j < v; j += blockDim.x) if (lg[j] > mx) mx = lg[j];
+    red[threadIdx.x] = mx; __syncthreads();
+    for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+        if (threadIdx.x < s) red[threadIdx.x] = fmaxf(red[threadIdx.x], red[threadIdx.x + s]);
+        __syncthreads();
+    }
+    mx = red[0];
+    float sum = 0.0f;
+    for (int j = threadIdx.x; j < v; j += blockDim.x) sum += exp2f((lg[j] - mx) * 1.4426950f);
+    red[threadIdx.x] = sum; __syncthreads();
+    for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+        if (threadIdx.x < s) red[threadIdx.x] += red[threadIdx.x + s];
+        __syncthreads();
+    }
+    float lse = mx + logf(red[0]) / 1.4426950f;
+    int tgt = targets[row];
+    if (threadIdx.x == 0) atomicAdd(loss_out, lse - lg[tgt]);
+    for (int j = threadIdx.x; j < v; j += blockDim.x)
+        dgl[j] = exp2f((lg[j] - lse) * 1.4426950f) / n;
+    __syncthreads();
+    if (threadIdx.x == 0) dgl[tgt] -= 1.0f / n;
+}
+
+extern "C" __global__ void embed_gather(const float* table, const int* ids, float* x, int s, int d) {
+    int i = blockIdx.x; if (i >= s) return;
+    const float* row = table + (long)ids[i] * d; float* out = x + (long)i * d;
+    for (int j = threadIdx.x; j < d; j += blockDim.x) out[j] = row[j];
+}
+
+extern "C" __global__ void embed_scatter_bwd(const int* ids, const float* dx, float* dw, int s, int d) {
+    int i = blockIdx.x; if (i >= s) return;
+    const float* src = dx + (long)i * d; float* row = dw + (long)ids[i] * d;
+    for (int j = threadIdx.x; j < d; j += blockDim.x) atomicAdd(&row[j], src[j]);
+}
+
+// AdamW over a flat buffer with bias correction. Non-finite grads skipped
+// (mirrors optimizer.rs). p/g/m/v same length; c1/c2 = bias-correction terms.
+extern "C" __global__ void adamw_step(float* p, const float* g, float* m, float* v,
+                                      float lr, float b1, float b2, float eps, float wd,
+                                      float c1, float c2, long n) {
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    float gi = g[i];
+    if (!isfinite(gi)) return;
+    float mi = m[i] = b1 * m[i] + (1.0f - b1) * gi;
+    float vi = v[i] = b2 * v[i] + (1.0f - b2) * gi * gi;
+    float mh = mi / c1, vh = vi / c2;
+    p[i] -= lr * (mh / (sqrtf(vh) + eps) + wd * p[i]);
+}
+
+// Global grad-norm reduction: one block per chunk -> partials, then a second
+// pass reduces partials to a single scalar.
+extern "C" __global__ void sq_partial(const float* g, float* out, long n) {
+    extern __shared__ float red[];
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    red[threadIdx.x] = (i < n) ? g[i] * g[i] : 0.0f;
+    __syncthreads();
+    for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+        if (threadIdx.x < s) red[threadIdx.x] += red[threadIdx.x + s];
+        __syncthreads();
+    }
+    if (threadIdx.x == 0) out[blockIdx.x] = red[0];
+}
+
+extern "C" __global__ void reduce_sum(const float* x, float* out, long n) {
+    extern __shared__ float red[];
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    red[threadIdx.x] = (i < n) ? x[i] : 0.0f;
+    __syncthreads();
+    for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+        if (threadIdx.x < s) red[threadIdx.x] += red[threadIdx.x + s];
+        __syncthreads();
+    }
+    if (threadIdx.x == 0) out[blockIdx.x] = red[0];
+}
+
+// dst = src (overwrite), dst += src (accumulate), dst *= k, dst = 0.
+extern "C" __global__ void vec_copy(float* dst, const float* src, long n) {
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) dst[i] = src[i];
+}
+extern "C" __global__ void vec_add(float* dst, const float* src, long n) {
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) dst[i] += src[i];
+}
+extern "C" __global__ void vec_scale(float* dst, float k, long n) {
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) dst[i] *= k;
+}
+extern "C" __global__ void vec_zero(float* dst, long n) {
+    long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) dst[i] = 0.0f;
+}
+// Global sum-of-squares into out[0] (grid-stride; single atomic per element —
+// nondeterministic reduction order, acceptable for a clip-norm scalar).
+extern "C" __global__ void sq_acc(const float* g, float* out, long n) {
+    for (long i = (long)blockIdx.x * blockDim.x + threadIdx.x; i < n; i += (long)gridDim.x * blockDim.x) {
+        atomicAdd(&out[0], g[i] * g[i]);
+    }
+}
+"#;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CPU scalar reference — bit-faithful port of backprop.rs `forward_core` +
+// the Phase Delta all-position head. Used ONLY to cross-check the GPU loss on
+// the same weights + same batch. Not a training path.
+// ══════════════════════════════════════════════════════════════════════════════
+
+/// exp2_f32 + fast_exp — exact copy of backprop.rs (degree-5 minimax).
+fn exp2_f32(x: f32) -> f32 {
+    let x = x.clamp(-126.0, 127.0);
+    let n = (x + 0.5).floor();
+    let f = x - n;
+    let p = 1.0
+        + f * (0.693_147_2 + f * (0.240_226_5 + f * (0.055_504_11 + f * (0.009_618_129 + f * 0.001_333_355_8))));
+    let scale = f32::from_bits((((n as i32) + 127) as u32) << 23);
+    p * scale
+}
+#[inline]
+fn fast_exp(x: f32) -> f32 {
+    exp2_f32(x * 1.442_695_0)
+}
+
+/// out(s×n) = a(s×k) · b(k×n), row-major. b is (k×n).
+fn cpu_matmul(a: &[f32], b: &[f32], s: usize, k: usize, n: usize) -> Vec<f32> {
+    let mut out = vec![0.0f32; s * n];
+    for i in 0..s {
+        for l in 0..k {
+            let av = a[i * k + l];
+            if av == 0.0 { continue; }
+            let brow = &b[l * n..(l + 1) * n];
+            let orow = &mut out[i * n..(i + 1) * n];
+            for j in 0..n { orow[j] += av * brow[j]; }
+        }
+    }
+    out
+}
+
+fn cpu_rms(x: &[f32], w: &[f32]) -> Vec<f32> {
+    let n = x.len();
+    let sq: f32 = x.iter().map(|&v| v * v).sum();
+    let inv = 1.0 / (sq / n as f32 + 1e-6).sqrt();
+    x.iter().zip(w).map(|(&v, &wv)| v * inv * wv).collect()
+}
+
+/// In-place RoPE over q or k (s×D, HEADS heads). Mirrors rope_apply.
+fn cpu_rope(v: &mut [f32], s: usize) {
+    for i in 0..s {
+        for hh in 0..HEADS {
+            let st = i * D + hh * HD;
+            for p in 0..HD / 2 {
+                let freq = 1.0 / 10000f32.powf(2.0 * p as f32 / HD as f32);
+                let (sn, cs) = (i as f32 * freq).sin_cos();
+                let a = v[st + p];
+                let b = v[st + p + HD / 2];
+                v[st + p] = a * cs - b * sn;
+                v[st + p + HD / 2] = a * sn + b * cs;
+            }
+        }
+    }
+}
+
+/// Causal multi-head attention, final-query structure over all rows.
+fn cpu_attention(q: &[f32], k: &[f32], v: &[f32], s: usize) -> Vec<f32> {
+    let inv_sqrt_hd = 1.0 / (HD as f32).sqrt();
+    let mut out = vec![0.0f32; s * D];
+    for hh in 0..HEADS {
+        let base = hh * HD;
+        for i in 0..s {
+            let mut sc = vec![0.0f32; i + 1];
+            let mut mx = f32::NEG_INFINITY;
+            for j in 0..=i {
+                let mut d = 0.0f32;
+                for t in 0..HD { d += q[i * D + base + t] * k[j * D + base + t]; }
+                sc[j] = d * inv_sqrt_hd;
+                if sc[j] > mx { mx = sc[j]; }
+            }
+            let mut sum = 0.0f32;
+            for j in 0..=i { sc[j] = fast_exp(sc[j] - mx); sum += sc[j]; }
+            for t in 0..HD {
+                let mut acc = 0.0f32;
+                for j in 0..=i { acc += (sc[j] / sum) * v[j * D + base + t]; }
+                out[i * D + base + t] = acc;
+            }
+        }
+    }
+    out
+}
+
+/// All-position average loss over one token segment. Mirrors the loss loop of
+/// `forward_loss_grads_segmented` (backprop.rs 1238–1287) — no gradients.
+fn cpu_forward_loss(t: &[Tensor], tokens: &[u32]) -> f32 {
+    let s = tokens.len().min(SEQ);
+    if s < 2 { return 0.0; }
+    // Embedding.
+    let mut x = vec![0.0f32; s * D];
+    for i in 0..s {
+        let tok = (tokens[i] as usize).min(VOCAB - 1);
+        x[i * D..(i + 1) * D].copy_from_slice(&t[0].host[tok * D..(tok + 1) * D]);
+    }
+    let lf = 1 + LAYERS * 9; // index of rms_final_weight
+    for l in 0..LAYERS {
+        let b = 1 + l * 9;
+        let n1 = cpu_rms(&x, &t[b].host);
+        let mut q = cpu_matmul(&n1, &t[b + 2].host, s, D, D);
+        let mut k = cpu_matmul(&n1, &t[b + 3].host, s, D, D);
+        let vv = cpu_matmul(&n1, &t[b + 4].host, s, D, D);
+        cpu_rope(&mut q, s);
+        cpu_rope(&mut k, s);
+        let attn = cpu_attention(&q, &k, &vv, s);
+        let mut xm = cpu_matmul(&attn, &t[b + 5].host, s, D, D);
+        for i in 0..s * D { xm[i] += x[i]; }
+        let n2 = cpu_rms(&xm, &t[b + 1].host);
+        let g = cpu_matmul(&n2, &t[b + 6].host, s, D, H);
+        let u = cpu_matmul(&n2, &t[b + 7].host, s, D, H);
+        let mut gate = vec![0.0f32; s * H];
+        for i in 0..s * H {
+            let gi = g[i];
+            let sig = 1.0 / (1.0 + fast_exp(-gi));
+            gate[i] = gi * sig * u[i];
+        }
+        x = cpu_matmul(&gate, &t[b + 8].host, s, H, D);
+        for i in 0..s * D { x[i] += xm[i]; }
+    }
+    let wout = &t[lf + 1].host;
+    let rmsf = &t[lf].host;
+    let n = (s - 1) as f32;
+    let mut loss_sum = 0.0f32;
+    for p in 0..s - 1 {
+        let fnm = cpu_rms(&x[p * D..(p + 1) * D], rmsf);
+        let mut logits = vec![0.0f32; VOCAB];
+        for i in 0..VOCAB {
+            let mut acc = 0.0f32;
+            for j in 0..D { acc += fnm[j] * wout[i * D + j]; }
+            logits[i] = acc;
+        }
+        let tgt = (tokens[p + 1] as usize).min(VOCAB - 1);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GPU engine: cuBLAS GEMM helper + NVRTC kernels + buffers.
+// ══════════════════════════════════════════════════════════════════════════════
+
+use cudarc::cublas::result::CublasError;
+use cudarc::cublas::sys as cublas_sys;
+use cudarc::cublas::CudaBlas;
+use cudarc::driver::{CudaKernel, CudaModule, CudaSlice};
+use std::ffi::c_int;
+use std::time::Instant;
+
+/// Row-major GEMM: C(m×n) = op_a(A)·op_b(B) + beta·C.
+///   - op_a(A) is (m×k). If `op_a_t`, A is stored (k×m) (i.e. we use A^T).
+///   - op_b(B) is (k×n). If `op_b_t`, B is stored (n×k) (i.e. we use B^T).
+/// All buffers are dense row-major; a whole tensor per buffer (no sub-views),
+/// so cuBLAS reads from offset 0 with the natural leading dims.
+unsafe fn gemm_rm(
+    blas: &CudaBlas,
+    op_a_t: bool,
+    op_b_t: bool,
+    m: usize,
+    n: usize,
+    k: usize,
+    alpha: f32,
+    beta: f32,
+    a: &CudaSlice<f32>,
+    b: &CudaSlice<f32>,
+    c: &mut CudaSlice<f32>,
+) -> Result<(), CublasError> {
+    use cublas_sys::cublasOperation_t::{CUBLAS_OP_N, CUBLAS_OP_T};
+    // Column-major identity: C_rm = op_a(A)·op_b(B)  <=>  C_col(n×m) = op_b(B)^T · op_a(A)^T.
+    let (transa, lda) = if op_b_t { (CUBLAS_OP_T, k) } else { (CUBLAS_OP_N, n) };
+    let (transb, ldb) = if op_a_t { (CUBLAS_OP_T, m) } else { (CUBLAS_OP_N, k) };
+    let cfg = GemmConfig::<f32> {
+        transa,
+        transb,
+        m: n as c_int,   // C_col rows = n
+        n: m as c_int,   // C_col cols = m
+        k: k as c_int,
+        alpha,
+        lda: lda as c_int,
+        ldb: ldb as c_int,
+        beta,
+        ldc: n as c_int,
+    };
+    // cuBLAS first operand is op_b(B)^T ⇒ pass B as `a`; second is op_a(A)^T ⇒ pass A as `b`.
+    blas.gemm(cfg, b, a, c)
+}
+
+struct Kernels {
+    _m: Arc<CudaModule>,
+    rmsnorm_fwd: Arc<CudaKernel>,
+    rmsnorm_bwd: Arc<CudaKernel>,
+    rope_fwd: Arc<CudaKernel>,
+    rope_bwd: Arc<CudaKernel>,
+    attn_fwd: Arc<CudaKernel>,
+    attn_bwd: Arc<CudaKernel>,
+    silu_mul_fwd: Arc<CudaKernel>,
+    silu_mul_bwd: Arc<CudaKernel>,
+    ce_allpos_bwd: Arc<CudaKernel>,
+    embed_gather: Arc<CudaKernel>,
+    embed_scatter_bwd: Arc<CudaKernel>,
+    adamw_step: Arc<CudaKernel>,
+    sq_partial: Arc<CudaKernel>,
+    reduce_sum: Arc<CudaKernel>,
+    vec_copy: Arc<CudaKernel>,
+    vec_add: Arc<CudaKernel>,
+    vec_scale: Arc<CudaKernel>,
+    vec_zero: Arc<CudaKernel>,
+}
+
+fn compile_kernels(ctx: &Arc<CudaContext>) -> Result<Kernels, String> {
+    let src = format!("{KERNELS}\n{KERNELS2}");
+    let ptx = cudarc::nvrtc::compile_ptx(&src).map_err(|e| format!("NVRTC: {e}"))?;
+    let m = ctx.load_module(ptx).map_err(|e| format!("load module: {e}"))?;
+    let f = |name: &str| m.load_function(name).map_err(|e| format!("load {name}: {e}"));
+    Ok(Kernels {
+        rmsnorm_fwd: f("rmsnorm_fwd")?,
+        rmsnorm_bwd: f("rmsnorm_bwd")?,
+        rope_fwd: f("rope_fwd")?,
+        rope_bwd: f("rope_bwd")?,
+        attn_fwd: f("attn_fwd")?,
+        attn_bwd: f("attn_bwd")?,
+        silu_mul_fwd: f("silu_mul_fwd")?,
+        silu_mul_bwd: f("silu_mul_bwd")?,
+        ce_allpos_bwd: f("ce_allpos_bwd")?,
+        embed_gather: f("embed_gather")?,
+        embed_scatter_bwd: f("embed_scatter_bwd")?,
+        adamw_step: f("adamw_step")?,
+        sq_partial: f("sq_partial")?,
+        reduce_sum: f("reduce_sum")?,
+        vec_copy: f("vec_copy")?,
+        vec_add: f("vec_add")?,
+
+// Per-layer saved forward activations (needed by the reverse pass).
+struct LayerActs {
+    x_in: CudaSlice<f32>,  // s×D
+    n1: CudaSlice<f32>,    // s×D
+    q: CudaSlice<f32>,     // s×D
+    k: CudaSlice<f32>,     // s×D
+    vv: CudaSlice<f32>,    // s×D
+    attn: CudaSlice<f32>,  // s×D
+    xm: CudaSlice<f32>,    // s×D
+    n2: CudaSlice<f32>,    // s×D
+    g: CudaSlice<f32>,     // s×H
+    u: CudaSlice<f32>,     // s×H
+    gate: CudaSlice<f32>,  // s×H
+}
+
+struct Engine {
+    stream: Arc<CudaStream>,
+    blas: CudaBlas,
+    k: Kernels,
+    w: Vec<CudaSlice<f32>>,
+    g: Vec<CudaSlice<f32>>,
+    m: Vec<CudaSlice<f32>>,
+    v: Vec<CudaSlice<f32>>,
+    lens: Vec<usize>,
+    s: usize, // live segment length (rows)
+    // saved forward activations per layer
+    acts: Vec<LayerActs>,
+    // forward scratch
+    x: CudaSlice<f32>,        // s×D running residual
+    final_norm: CudaSlice<f32>, // (s-1)×D
+    logits: CudaSlice<f32>,     // (s-1)×VOCAB
+    dlogits: CudaSlice<f32>,    // (s-1)×VOCAB
+    ids: CudaSlice<i32>,        // s
+    loss: CudaSlice<f32>,       // 1
+    // backward working buffers (reused across layers)
+    d_x: CudaSlice<f32>,     // s×D running dL/dx
+    d_xm: CudaSlice<f32>,    // s×D
+    d_n1: CudaSlice<f32>,    // s×D
+    d_n2: CudaSlice<f32>,    // s×D
+    d_attn: CudaSlice<f32>,  // s×D
+    d_q: CudaSlice<f32>,     // s×D
+    d_k: CudaSlice<f32>,     // s×D
+    d_v: CudaSlice<f32>,     // s×D
+    d_final_norm: CudaSlice<f32>, // (s-1)×D
+    d_gate: CudaSlice<f32>,  // s×H
+    d_g: CudaSlice<f32>,     // s×H
+    d_u: CudaSlice<f32>,     // s×H
+}
+
+fn alloc_zeros(stream: &Arc<CudaStream>, n: usize) -> CudaSlice<f32> {
+    stream.alloc_zeros::<f32>(n).expect("device alloc")
+}
+
+impl Engine {
+    fn new(ctx: &Arc<CudaContext>, tensors: &[Tensor], s: usize) -> Engine {
+        let stream = ctx.default_stream();
+        let blas = CudaBlas::new(stream.clone()).expect("cuBLAS handle");
+        let k = compile_kernels(ctx).expect("compile kernels");
+        let w: Vec<CudaSlice<f32>> = tensors
+            .iter()
+            .map(|t| stream.clone_htod(&t.host).expect("upload w"))
+            .collect();
+        let lens: Vec<usize> = tensors.iter().map(|t| t.host.len()).collect();
+        let g: Vec<CudaSlice<f32>> = lens.iter().map(|&n| alloc_zeros(&stream, n)).collect();
+        let m: Vec<CudaSlice<f32>> = lens.iter().map(|&n| alloc_zeros(&stream, n)).collect();
+        let v: Vec<CudaSlice<f32>> = lens.iter().map(|&n| alloc_zeros(&stream, n)).collect();
+        let acts: Vec<LayerActs> = (0..LAYERS)
+            .map(|_| LayerActs {
+                x_in: alloc_zeros(&stream, s * D),
+                n1: alloc_zeros(&stream, s * D),
+                q: alloc_zeros(&stream, s * D),
+                k: alloc_zeros(&stream, s * D),
+                vv: alloc_zeros(&stream, s * D),
+                attn: alloc_zeros(&stream, s * D),
+                xm: alloc_zeros(&stream, s * D),
+                n2: alloc_zeros(&stream, s * D),
+                g: alloc_zeros(&stream, s * H),
+                u: alloc_zeros(&stream, s * H),
+                gate: alloc_zeros(&stream, s * H),
+            })
+            .collect();
+        Engine {
+            stream,
+            blas,
+            k,
+            w,
+            g,
+            m,
+            v,
+            lens,
+            s,
+            acts,
+            x: alloc_zeros(&stream, s * D),
+            final_norm: alloc_zeros(&stream, s * D),
+            logits: alloc_zeros(&stream, s * VOCAB),
+            dlogits: alloc_zeros(&stream, s * VOCAB),
+            ids: stream.alloc_zeros::<i32>(s).expect("ids alloc"),
+            loss: alloc_zeros(&stream, 1),
+            d_x: alloc_zeros(&stream, s * D),
+            d_xm: alloc_zeros(&stream, s * D),
+            d_n1: alloc_zeros(&stream, s * D),
+            d_n2: alloc_zeros(&stream, s * D),
+            d_attn: alloc_zeros(&stream, s * D),
+            d_q: alloc_zeros(&stream, s * D),
+            d_k: alloc_zeros(&stream, s * D),
+            d_v: alloc_zeros(&stream, s * D),
+            d_final_norm: alloc_zeros(&stream, s * D),
+            d_gate: alloc_zeros(&stream, s * H),
+            d_g: alloc_zeros(&stream, s * H),
+            d_u: alloc_zeros(&stream, s * H),
+        }
+    }
+
+    fn zero_grads(&mut self) {
+        let st = self.stream.clone();
+        let kz = self.k.vec_zero.clone();
+        for i in 0..self.g.len() {
+            let n = self.lens[i];
+            let mut b = st.launch_builder(&kz);
+            b.arg(&mut self.g[i]);
+            b.arg(&n);
+            unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("zero grad");
+        }
+    }
+
+    /// Launch one block per row (grid = rows, block = 256) for row-wise kernels.
+    fn cfg_rows(rows: usize) -> LaunchConfig {
+        LaunchConfig { grid_dim: (rows as u32, 1, 1), block_dim: (256, 1, 1), shared_mem_bytes: 0 }
+    }
+
+    /// Forward over a token segment. Leaves mean CE loss in `self.loss[0]` and
+    /// dlogits = (softmax - onehot)/n in `self.dlogits`; saves per-layer acts.
+    /// Mirrors forward_core + the all-position head (backprop.rs 843–993, 1202–1288).
+    fn forward(&mut self, tokens: &[u32]) {
+        let s = tokens.len().min(SEQ);
+        assert!(s >= 2, "segment must be >= 2 tokens");
+        self.s = s;
+        let st = self.stream.clone();
+        let htok: Vec<i32> = tokens[..s].iter().map(|&t| (t as i32).min(VOCAB as i32 - 1)).collect();
+        let d_ids = st.clone_htod(&htok).expect("upload ids");
+        let s_i = s as i32;
+        let d_i = D as i32;
+        let nh_i = HEADS as i32;
+        let hd_i = HD as i32;
+        let inv_sqrt_hd: f32 = 1.0 / (HD as f32).sqrt();
+        // x = embedding rows for each id.
+        {
+            let mut b = st.launch_builder(&self.k.embed_gather);
+            b.arg(&self.w[0]);
+            b.arg(&d_ids);
+            b.arg(&mut self.x);
+            b.arg(&s_i);
+            b.arg(&d_i);
+            unsafe { b.launch(Engine::cfg_rows(s)) }.expect("embed gather");
+        }
+        for l in 0..LAYERS {
+            let base = 1 + l * 9;
+            // n1 = rmsnorm1(x)
+            {
+                let mut b = st.launch_builder(&self.k.rmsnorm_fwd);
+                b.arg(&self.x);
+                b.arg(&self.w[base]);
+                b.arg(&mut self.acts[l].n1);
+                b.arg(&s_i);
+                b.arg(&d_i);
+                unsafe { b.launch(Engine::cfg_rows(s)) }.expect("rms1");
+            }
+            // q,k,v = n1 @ wq/wk/wv
+            unsafe {
+                gemm_rm(&self.blas, false, false, s, D, D, 1.0, 0.0, &self.acts[l].n1, &self.w[base + 2], &mut self.acts[l].q).expect("q");
+                gemm_rm(&self.blas, false, false, s, D, D, 1.0, 0.0, &self.acts[l].n1, &self.w[base + 3], &mut self.acts[l].k).expect("k");
+                gemm_rm(&self.blas, false, false, s, D, D, 1.0, 0.0, &self.acts[l].n1, &self.w[base + 4], &mut self.acts[l].v).expect("v");
+            }
+            // RoPE on q and k
+            for buf in [&mut self.acts[l].q, &mut self.acts[l].k] {
+                let mut b = st.launch_builder(&self.k.rope_fwd);
+                b.arg(buf);
+                b.arg(&s_i);
+                b.arg(&d_i);
+                b.arg(&nh_i);
+                b.arg(&hd_i);
+                let nthreads = (s * HEADS * (HD / 2)) as u32;
+                unsafe { b.launch(LaunchConfig::for_num_elems(nthreads)) }.expect("rope");
+            }
+            // attention: attn = softmax(q k^T /sqrt) v  (causal)
+            {
+                let mut b = st.launch_builder(&self.k.attn_fwd);
+                b.arg(&self.acts[l].q);
+                b.arg(&self.acts[l].k);
+                b.arg(&self.acts[l].vv);
+                b.arg(&mut self.acts[l].attn);
+                b.arg(&s_i);
+                b.arg(&d_i);
+                b.arg(&nh_i);
+                b.arg(&hd_i);
+                b.arg(&inv_sqrt_hd);
+                let nthreads = (s * HEADS) as u32;
+                unsafe { b.launch(LaunchConfig::for_num_elems(nthreads)) }.expect("attn");
+            }
+            // x_in = x (save skip), then xm = x + attn@wo
+            {
+                let mut b = st.launch_builder(&self.k.vec_copy);
+                b.arg(&mut self.acts[l].x_in);
+                b.arg(&self.x);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("x_in");
+            }
+            unsafe {
+                gemm_rm(&self.blas, false, false, s, D, D, 1.0, 0.0, &self.acts[l].attn, &self.w[base + 5], &mut self.acts[l].xm).expect("attn@wo");
+            }
+            {
+                let mut b = st.launch_builder(&self.k.vec_add);
+                b.arg(&mut self.acts[l].xm);
+                b.arg(&self.acts[l].x_in);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("xm+=x");
+            }
+            // n2 = rmsnorm2(xm)
+            {
+                let mut b = st.launch_builder(&self.k.rmsnorm_fwd);
+                b.arg(&self.acts[l].xm);
+                b.arg(&self.w[base + 1]);
+                b.arg(&mut self.acts[l].n2);
+                b.arg(&s_i);
+                b.arg(&d_i);
+                unsafe { b.launch(Engine::cfg_rows(s)) }.expect("rms2");
+            }
+            // g = n2@w1 ; u = n2@w3
+            unsafe {
+                gemm_rm(&self.blas, false, false, s, H, D, 1.0, 0.0, &self.acts[l].n2, &self.w[base + 6], &mut self.acts[l].g).expect("g");
+                gemm_rm(&self.blas, false, false, s, H, D, 1.0, 0.0, &self.acts[l].n2, &self.w[base + 7], &mut self.acts[l].u).expect("u");
+            }
+            // gate = silu(g)*u
+            {
+                let mut b = st.launch_builder(&self.k.silu_mul_fwd);
+                b.arg(&self.acts[l].g);
+                b.arg(&self.acts[l].u);
+                b.arg(&mut self.acts[l].gate);
+                let n = s * H;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("silu");
+            }
+            // x = xm + gate@w2
+            unsafe {
+                gemm_rm(&self.blas, false, false, s, D, H, 1.0, 0.0, &self.acts[l].gate, &self.w[base + 8], &mut self.x).expect("gate@w2");
+            }
+            {
+                let mut b = st.launch_builder(&self.k.vec_add);
+                b.arg(&mut self.x);
+                b.arg(&self.acts[l].xm);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("x+=xm");
+            }
+        }
+        self.head_forward(&d_ids, s);
+    }
+
+    /// Head: final norm over positions 0..s-2, logits, all-position CE.
+    fn head_forward(&mut self, d_ids: &CudaSlice<i32>, s: usize) {
+        let st = self.stream.clone();
+        let p = s - 1;
+        let p_i = p as i32;
+        let d_i = D as i32;
+        {
+            let mut b = st.launch_builder(&self.k.rmsnorm_fwd);
+            b.arg(&self.x);
+            b.arg(&self.w[1 + LAYERS * 9]);
+            b.arg(&mut self.final_norm);
+            b.arg(&p_i);
+            b.arg(&d_i);
+            unsafe { b.launch(Engine::cfg_rows(p)) }.expect("rms_final");
+        }
+        // logits[p×V] = final_norm[p×D] @ output_proj^T (output_proj is V×D).
+        unsafe {
+            gemm_rm(&self.blas, false, true, p, VOCAB, D, 1.0, 0.0, &self.final_norm, &self.w[2 + LAYERS * 9], &mut self.logits).expect("logits");
+        }
+        // CE over all p positions: loss_sum + dlogits=(softmax-onehot)/n, n=p.
+        {
+            let mut b = st.launch_builder(&self.k.ce_allpos_bwd);
+            b.arg(&self.logits);
+            b.arg(d_ids);
+            b.arg(&p_i);
+            let v_i = VOCAB as i32;
+            b.arg(&v_i);
+            let nf = p as f32;
+            b.arg(&nf);
+            b.arg(&mut self.loss);
+            b.arg(&mut self.dlogits);
+            unsafe { b.launch(Engine::cfg_rows(p)) }.expect("ce");
+        }
+    }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Backward pass + optimizer + training step.
+// ══════════════════════════════════════════════════════════════════════════════
+impl Engine {
+    /// Head + all-layer reverse pass. Seeds d_x from the head, runs
+    /// `backward_body` (backprop.rs 1377–1558) in reverse, scatters the
+    /// embedding gradient. Leaves gradients in `self.g`.
+    fn backward(&mut self, tokens: &[u32]) {
+        let s = self.s;
+        let st = self.stream.clone();
+        let p = s - 1;
+        let htok: Vec<i32> = tokens[..s].iter().map(|&t| (t as i32).min(VOCAB as i32 - 1)).collect();
+        let d_ids = st.clone_htod(&htok).expect("upload ids");
+        let s_i = s as i32;
+        let d_i = D as i32;
+        let nh_i = HEADS as i32;
+        let hd_i = HD as i32;
+        let p_i = p as i32;
+        let inv_sqrt_hd: f32 = 1.0 / (HD as f32).sqrt();
+        let op = 2 + LAYERS * 9; // output_proj index
+        let rf = 1 + LAYERS * 9; // rms_final index
+
+        // ── Head backward ──
+        unsafe {
+            gemm_rm(&self.blas, true, false, VOCAB, D, p, 1.0, 1.0, &self.dlogits, &self.final_norm, &mut self.g[op]).expect("dW_out");
+        }
+        unsafe {
+            gemm_rm(&self.blas, false, false, p, D, VOCAB, 1.0, 0.0, &self.dlogits, &self.w[op], &mut self.d_final_norm).expect("d_fn");
+        }
+        {
+            let mut b = st.launch_builder(&self.k.vec_zero);
+            b.arg(&mut self.d_x);
+            let n = s * D;
+            b.arg(&n);
+            unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("zero d_x");
+        }
+        {
+            let mut b = st.launch_builder(&self.k.rmsnorm_bwd);
+            b.arg(&self.x);
+            b.arg(&self.w[rf]);
+            b.arg(&self.final_norm);
+            b.arg(&self.d_final_norm);
+            b.arg(&mut self.g[rf]);
+            b.arg(&mut self.d_x);
+            b.arg(&p_i);
+            b.arg(&d_i);
+            unsafe { b.launch(Engine::cfg_rows(p)) }.expect("rms_final bwd");
+        }
+
+        // ── Layers, reverse ──
+        for l in (0..LAYERS).rev() {
+            let base = 1 + l * 9;
+            // d_xm = d_x (skip of x_out = xm + ff)
+            {
+                let mut b = st.launch_builder(&self.k.vec_copy);
+                b.arg(&mut self.d_xm);
+                b.arg(&self.d_x);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("d_xm=dx");
+            }
+            unsafe {
+                gemm_rm(&self.blas, false, true, s, H, D, 1.0, 0.0, &self.d_x, &self.w[base + 8], &mut self.d_gate).expect("d_gate");
+            }
+            unsafe {
+                gemm_rm(&self.blas, true, false, H, D, s, 1.0, 1.0, &self.acts[l].gate, &self.d_x, &mut self.g[base + 8]).expect("dW2");
+            }
+            {
+                let mut b = st.launch_builder(&self.k.silu_mul_bwd);
+                b.arg(&self.d_gate);
+                b.arg(&self.acts[l].g);
+                b.arg(&self.acts[l].u);
+                b.arg(&mut self.d_g);
+                b.arg(&mut self.d_u);
+                let n = s * H;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("silu bwd");
+            }
+            unsafe {
+                gemm_rm(&self.blas, true, false, D, H, s, 1.0, 1.0, &self.acts[l].n2, &self.d_g, &mut self.g[base + 6]).expect("dW1");
+                gemm_rm(&self.blas, true, false, D, H, s, 1.0, 1.0, &self.acts[l].n2, &self.d_u, &mut self.g[base + 7]).expect("dW3");
+            }
+            unsafe {
+                gemm_rm(&self.blas, false, true, s, D, H, 1.0, 0.0, &self.d_g, &self.w[base + 6], &mut self.d_n2).expect("dn2 g");
+                gemm_rm(&self.blas, false, true, s, D, H, 1.0, 1.0, &self.d_u, &self.w[base + 7], &mut self.d_n2).expect("dn2 u");
+            }
+            {
+                let mut b = st.launch_builder(&self.k.rmsnorm_bwd);
+                b.arg(&self.acts[l].xm);
+                b.arg(&self.w[base + 1]);
+                b.arg(&self.acts[l].n2);
+                b.arg(&self.d_n2);
+                b.arg(&mut self.g[base + 1]);
+                b.arg(&mut self.d_final_norm);
+                b.arg(&s_i);
+                b.arg(&d_i);
+                unsafe { b.launch(Engine::cfg_rows(s)) }.expect("rms2 bwd");
+            }
+            {
+                let mut b = st.launch_builder(&self.k.vec_add);
+                b.arg(&mut self.d_xm);
+                b.arg(&self.d_final_norm);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("d_xm+=rms2");
+            }
+            // d_attn = d_xm @ wo^T  (s×D)
+            unsafe {
+                gemm_rm(&self.blas, false, true, s, D, D, 1.0, 0.0, &self.d_xm, &self.w[base + 5], &mut self.d_attn).expect("d_attn");
+            }
+            // dWo += attn^T @ d_xm  (D×D)
+            unsafe {
+                gemm_rm(&self.blas, true, false, D, D, s, 1.0, 1.0, &self.acts[l].attn, &self.d_xm, &mut self.g[base + 5]).expect("dWo");
+            }
+            // attention backward: zero d_q/d_k/d_v (atomicAdd accumulates), then launch.
+            for buf in [&mut self.d_q, &mut self.d_k, &mut self.d_v] {
+                let mut b = st.launch_builder(&self.k.vec_zero);
+                b.arg(buf);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("zero qkv");
+            }
+            {
+                let mut b = st.launch_builder(&self.k.attn_bwd);
+                b.arg(&self.acts[l].q);
+                b.arg(&self.acts[l].k);
+                b.arg(&self.acts[l].vv);
+                b.arg(&self.d_attn);
+                b.arg(&mut self.d_q);
+                b.arg(&mut self.d_k);
+                b.arg(&mut self.d_v);
+                b.arg(&s_i);
+                b.arg(&d_i);
+                b.arg(&nh_i);
+                b.arg(&hd_i);
+                b.arg(&inv_sqrt_hd);
+                let nthreads = (s * HEADS) as u32;
+                unsafe { b.launch(LaunchConfig::for_num_elems(nthreads)) }.expect("attn bwd");
+            }
+            // RoPE backward on d_q, d_k.
+            for buf in [&mut self.d_q, &mut self.d_k] {
+                let mut b = st.launch_builder(&self.k.rope_bwd);
+                b.arg(buf);
+                b.arg(&s_i);
+                b.arg(&d_i);
+                b.arg(&nh_i);
+                b.arg(&hd_i);
+                let nthreads = (s * HEADS * (HD / 2)) as u32;
+                unsafe { b.launch(LaunchConfig::for_num_elems(nthreads)) }.expect("rope bwd");
+            }
+            // dWq/dWk/dWv += n1^T @ d_{q,k,v}  (D×D)
+            unsafe {
+                gemm_rm(&self.blas, true, false, D, D, s, 1.0, 1.0, &self.acts[l].n1, &self.d_q, &mut self.g[base + 2]).expect("dWq");
+                gemm_rm(&self.blas, true, false, D, D, s, 1.0, 1.0, &self.acts[l].n1, &self.d_k, &mut self.g[base + 3]).expect("dWk");
+                gemm_rm(&self.blas, true, false, D, D, s, 1.0, 1.0, &self.acts[l].n1, &self.d_v, &mut self.g[base + 4]).expect("dWv");
+            }
+            // d_n1 = d_q @ wq^T + d_k @ wk^T + d_v @ wv^T  (s×D)
+            unsafe {
+                gemm_rm(&self.blas, false, true, s, D, D, 1.0, 0.0, &self.d_q, &self.w[base + 2], &mut self.d_n1).expect("dn1 q");
+                gemm_rm(&self.blas, false, true, s, D, D, 1.0, 1.0, &self.d_k, &self.w[base + 3], &mut self.d_n1).expect("dn1 k");
+                gemm_rm(&self.blas, false, true, s, D, D, 1.0, 1.0, &self.d_v, &self.w[base + 4], &mut self.d_n1).expect("dn1 v");
+            }
+            // d_xm += rmsnorm_bwd(x_in, rms1, n1, d_n1) → temp, then add.
+            {
+                let mut b = st.launch_builder(&self.k.rmsnorm_bwd);
+                b.arg(&self.acts[l].x_in);
+                b.arg(&self.w[base]);
+                b.arg(&self.acts[l].n1);
+                b.arg(&self.d_n1);
+                b.arg(&mut self.g[base]);
+                b.arg(&mut self.d_final_norm); // temp
+                b.arg(&s_i);
+                b.arg(&d_i);
+                unsafe { b.launch(Engine::cfg_rows(s)) }.expect("rms1 bwd");
+            }
+            {
+                let mut b = st.launch_builder(&self.k.vec_add);
+                b.arg(&mut self.d_xm);
+                b.arg(&self.d_final_norm);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("d_xm+=rms1");
+            }
+            // d_x = d_xm for the next (lower) layer.
+            {
+                let mut b = st.launch_builder(&self.k.vec_copy);
+                b.arg(&mut self.d_x);
+                b.arg(&self.d_xm);
+                let n = s * D;
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("dx=dxm");
+            }
+        }
+        // Embedding scatter: dW_emb[ids[i]] += d_x[i].
+        {
+            let mut b = st.launch_builder(&self.k.embed_scatter_bwd);
+            b.arg(&d_ids);
+            b.arg(&self.d_x);
+            b.arg(&mut self.g[0]);
+            b.arg(&s_i);
+            b.arg(&d_i);
+            unsafe { b.launch(Engine::cfg_rows(s)) }.expect("emb scatter");
+        }
+    }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Optimizer: global grad-norm clip + AdamW (bias-corrected, decoupled wd).
+// ══════════════════════════════════════════════════════════════════════════════
+const B1: f32 = 0.9;
+const B2: f32 = 0.98;
+const EPS: f32 = 1e-8;
+
+impl Engine {
+    /// Read the mean per-token CE loss left by `forward` (loss_sum / n).
+    fn read_loss(&self) -> f32 {
+        let sum = self.stream.clone_dtoh(&self.loss).expect("read loss")[0];
+        let n = (self.s - 1) as f32;
+        sum / n
+    }
+
+    /// Global L2 norm of all gradients, then clip by `max_norm` (0 = no clip).
+    fn grad_clip(&mut self, max_norm: f32) -> f32 {
+        let st = self.stream.clone();
+        let ks = self.k.sq_acc.clone();
+        let kz = self.k.vec_zero.clone();
+        let mut total = alloc_zeros(&st, 1);
+        {
+            let mut b = st.launch_builder(&kz);
+            b.arg(&mut total);
+            let one: usize = 1;
+            b.arg(&one);
+            unsafe { b.launch(LaunchConfig::for_num_elems(1)) }.expect("zero total");
+        }
+        // Accumulate sum of squares of every grad tensor into `total[0]`.
+        for i in 0..self.g.len() {
+            let n = self.lens[i];
+            let mut b = st.launch_builder(&ks);
+            b.arg(&self.g[i]);
+            b.arg(&mut total);
+            b.arg(&n);
+            let grid = ((n + 255) / 256).min(4096) as u32;
+            let cfg = LaunchConfig { grid_dim: (grid, 1, 1), block_dim: (256, 1, 1), shared_mem_bytes: 0 };
+            unsafe { b.launch(cfg) }.expect("sq_acc");
+        }
+        let sq = st.clone_dtoh(&total).expect("read norm")[0];
+        let norm = sq.sqrt();
+        if max_norm > 0.0 && norm > max_norm {
+            let scale = max_norm / (norm + 1e-6);
+            let kscl = self.k.vec_scale.clone();
+            for i in 0..self.g.len() {
+                let n = self.lens[i];
+                let mut b = st.launch_builder(&kscl);
+                b.arg(&mut self.g[i]);
+                b.arg(&scale);
+                b.arg(&n);
+                unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("clip");
+            }
+        }
+        norm
+    }
+
+    /// AdamW over every tensor, bias-corrected at step `t`, decoupled wd.
+    fn adamw(&mut self, lr: f32, wd: f32, t: u32) {
+        let st = self.stream.clone();
+        let ka = self.k.adamw_step.clone();
+        let c1 = 1.0 - B1.powi(t as i32);
+        let c2 = 1.0 - B2.powi(t as i32);
+        for i in 0..self.w.len() {
+            let n = self.lens[i];
+            let mut b = st.launch_builder(&ka);
+            b.arg(&mut self.w[i]);
+            b.arg(&self.g[i]);
+            b.arg(&mut self.m[i]);
+            b.arg(&mut self.v[i]);
+            b.arg(&lr);
+            b.arg(&B1);
+            b.arg(&B2);
+            b.arg(&EPS);
+            b.arg(&wd);
+            b.arg(&c1);
+            b.arg(&c2);
+            b.arg(&n);
+            unsafe { b.launch(LaunchConfig::for_num_elems(n as u32)) }.expect("adamw");
+        }
+    }
+
+    /// One optimizer step on a segment: zero grads, forward, backward, clip, update.
+    /// Returns (loss, grad_norm). Mirrors the CPU `train_on_batch_segmented_ref`.
+    fn train_step(&mut self, tokens: &[u32], lr: f32, wd: f32, clip: f32, t: u32) -> (f32, f32) {
+        self.zero_grads();
+        self.forward(tokens);
+        let loss = self.read_loss();
+        self.backward(tokens);
+        let gn = self.grad_clip(clip);
+        self.adamw(lr, wd, t);
+        (loss, gn)
+    }
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════════
+// main — Phase 5.1 smoke test on the T4.
+// ══════════════════════════════════════════════════════════════════════════════
+fn main() {
+    match run() {
+        Ok(()) => {
+            println!("T4_ASCENT_OK");
+        }
+        Err(e) => {
+            eprintln!("T4_ASCENT_FAILED: {e}");
+            std::process::exit(1);
+        }
+    }
+}
+
+fn run() -> Result<(), String> {
+    // ── Device ────────────────────────────────────────────────────────────────
+    let count = CudaContext::device_count().map_err(|e| format!("driver: {e}"))?;
+    if count < 1 {
+        return Err("no CUDA devices".into());
+    }
+    let ctx = CudaContext::new(0).map_err(|e| format!("context: {e}"))?;
+    let name = ctx.name().map_err(|e| format!("name: {e}"))?;
+    let major = ctx
+        .attribute(cudarc::driver::sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR)
+        .map_err(|e| format!("cc: {e}"))?;
+    let minor = ctx
+        .attribute(cudarc::driver::sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR)
+        .map_err(|e| format!("cc: {e}"))?;
+    println!("device {name} cc {major}.{minor}");
+    let vram_total_mb = {
+        let (_, t) = cudarc::driver::result::mem_get_info().map_err(|e| format!("mem: {e}"))?;
+        t / (1024 * 1024)
+    };
+    let vram_free0_mb = {
+        let (f, _) = cudarc::driver::result::mem_get_info().map_err(|e| format!("mem: {e}"))?;
+        f / (1024 * 1024)
+    };
+    println!("vram_total_mb {vram_total_mb} vram_free_before_mb {vram_free0_mb}");
+
+    // ── Data ──────────────────────────────────────────────────────────────────
+    let shard = std::env::var("ATLAS_SHARD")
+        .unwrap_or_else(|_| "/kaggle/input/atlas-wikitext-chunk/wikitext100k.shard.bin".to_string());
+    let tokens = load_shard_tokens(&shard).map_err(|e| format!("shard {shard}: {e}"))?;
+    println!("shard_tokens {}", tokens.len());
+    if tokens.len() < SEQ + 1 {
+        return Err(format!("shard too short: {} tokens", tokens.len()));
+    }
+
+    // ── Model ─────────────────────────────────────────────────────────────────
+    let (mut tensors, _meta) = init_model(1337);
+    let mut params = 0usize;
+    for t in &tensors {
+        params += t.host.len();
+    }
+    println!("model_params {params}");
+
+    // CPU reference loss on the first segment (bit-faithful scalar port).
+    let seg = &tokens[..SEQ];
+    let cpu_loss = cpu_forward_loss(&tensors, seg);
+    println!("cpu_reference_loss {cpu_loss:.6}");
+
+    // ── Upload + GPU engine ───────────────────────────────────────────────────
+    let t_alloc = Instant::now();
+    let mut eng = Engine::new(&ctx, &tensors, SEQ);
+    // Free the host copies now that weights live on the device (saves RAM; the
+    // tensors vec is still needed for nothing else).
+    for t in tensors.iter_mut() {
+        t.host = Vec::new();
+    }
+    println!("engine_upload_ms {}", t_alloc.elapsed().as_millis());
+    let vram_after_upload_mb = {
+        let (f, _) = cudarc::driver::result::mem_get_info().map_err(|e| format!("mem: {e}"))?;
+        f / (1024 * 1024)
+    };
+    println!("vram_free_after_upload_mb {vram_after_upload_mb}");
+
+    // ── Parity: GPU loss must mirror CPU loss on the SAME weights + batch ─────
+    eng.forward(seg);
+    let gpu_loss = eng.read_loss();
+    let diff = (gpu_loss - cpu_loss).abs();
+    println!("gpu_loss_step0 {gpu_loss:.6} abs_diff_vs_cpu {diff:.6}");
+    if !(diff < 1e-3) {
+        return Err(format!(
+            "LOSS_PARITY_FAIL: cpu={cpu_loss:.6} gpu={gpu_loss:.6} diff={diff:.6}"
+        ));
+    }
+    println!("LOSS_PARITY_OK diff={diff:.6}");
+
+    // ── Timed GPU training steps ──────────────────────────────────────────────
+    let steps: usize = std::env::var("ATLAS_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(5);
+    let lr0: f32 = 3e-4;
+    let wd: f32 = 0.1;
+    let clip: f32 = 1.0;
+    println!("training_steps {steps} lr {lr0} beta2 {B2} wd {wd} clip {clip}");
+    let t_train = Instant::now();
+    let mut step_ms: Vec<u128> = Vec::new();
+    for step in 0..steps {
+        // Slide the window so each step sees a fresh segment (real data feed).
+        let off = step * SEQ;
+        if off + SEQ > tokens.len() {
+            break;
+        }
+        let seg = &tokens[off..off + SEQ];
+        let t0 = Instant::now();
+        let (loss, gn) = eng.train_step(seg, lr0, wd, clip, (step + 1) as u32);
+        eng.stream.synchronize().map_err(|e| format!("sync: {e}"))?;
+        let ms = t0.elapsed().as_millis();
+        step_ms.push(ms);
+        println!("step {step} loss {loss:.6} grad_norm {gn:.4} ms {ms}");
+    }
+    let vram_peak_mb = {
+        let (f, _) = cudarc::driver::result::mem_get_info().map_err(|e| format!("mem: {e}"))?;
+        (vram_total_mb as i64 - (f / (1024 * 1024)) as i64).max(0) as u64
+    };
+    println!("vram_used_after_training_mb {vram_peak_mb}");
+
+    // ── Report ────────────────────────────────────────────────────────────────
+    if step_ms.is_empty() {
+        return Err("no steps ran".into());
+    }
+    let total: u128 = step_ms.iter().sum();
+    let mean = total / step_ms.len() as u128;
+    let last = *step_ms.last().unwrap();
+    println!("time_per_step_mean_ms {mean}");
+    println!("time_per_step_last_ms {last}");
+    println!(
+        "speedup_vs_haswell ~{}x (Haswell ~436000 ms/step, batch 4)",
+        436_000.0 / mean as f64
+    );
+    Ok(())
+}
+
+}

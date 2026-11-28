@@ -1,0 +1,32 @@
+PUSH: 0
+Your kernel title does not resolve to the specified id. This may result in surprising behavior. We suggest making your title something that resolves to the specified id. See https://en.wikipedia.org/wiki/Clean_URL#Slug for more information on how slugs are determined.
+Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/amadiisdore/atlas-t4-v10-domain-ascent
+[poll 0] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 1] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 2] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 3] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 4] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 5] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 6] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 7] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 8] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 9] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 10] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 11] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 12] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 13] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 14] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 15] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 16] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 17] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 18] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 19] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 20] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 21] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 22] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 23] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 24] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 25] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 26] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 27] chars=0 done=False status='n also occur if the notebook is private.' | 
+[poll 28] chars=0 done=False status='n also occur if the notebook is private.' | 

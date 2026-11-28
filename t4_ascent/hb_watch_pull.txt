@@ -1,0 +1,1 @@
+HB_SUMMARY {"dataset": "amadiisdore/atlas-t4-heartbeat", "dest": "E:\\realssabot-main (1)\\realssabot-main\\t4_ascent\\hb_live", "elapsed_min": 461, "epoch_last": 0, "loss_first": 8.986127, "loss_last": 5.739745, "ms_median": 835, "step_first": 0, "step_last": 32999, "train_points": 331, "val_best": 5.467513, "val_best_step": 31999, "val_last": 5.467513, "val_points": 32}

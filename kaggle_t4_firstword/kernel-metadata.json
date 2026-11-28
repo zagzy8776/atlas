@@ -1,0 +1,18 @@
+{
+  "id": "amadiisdore/atlas-first-word",
+  "title": "Atlas First Word",
+  "code_file": "ascent.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "amadiisdore/atlas-t4-103-full-v1"
+  ],
+  "competition_sources": [],
+  "model_sources": [],
+  "kernel_sources": [
+    "amadiisdore/atlas-t4-siege-a"
+  ]
+}

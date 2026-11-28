@@ -1,0 +1,52 @@
+/target
+target/
+**/*.rs.bk
+
+# ── Secrets — NEVER commit ───────────────────────────────────────────────────
+# .env holds ATLAS_LLM_KEY / ATLAS_API_TOKEN; .env.hold is the same file held
+# aside for local-only engine boots; .env.atlas-backup likewise.
+.env
+.env.*
+!.env.example
+
+# ── Local build / run artefacts ──────────────────────────────────────────────
+*.err
+*.out
+*.log
+*.pid
+
+# ── Brain runtime state (regenerated; never commit) ──────────────────────────
+atlas_seed_v1.done
+atlas_learning.json
+atlas_local_memory.json
+
+# ── Model checkpoints (large binaries; weights live in Kaggle datasets) ──────
+# Tokenizer bins are re-included: the 16k tokenizer is FROZEN (fingerprint
+# 4edeab6b4bac90dc) and irreplaceable — retraining it orphans every checkpoint.
+/checkpoints/*
+!/checkpoints/*tokenizer*.bin
+!/checkpoints/*.fp.json
+
+# ── Weights staged at the crate root ─────────────────────────────────────────
+brain_weights*.bin
+
+# ── Corpora, caches, packed shards (gigabytes; regenerate via build scripts) ─
+data/
+*.shard.bin
+distill_corpus.jsonl
+
+# ── Kaggle staged datasets & run outputs (kaggle_data holds access_token!) ───
+kaggle_data/
+kaggle_out*/
+
+# ── t4_ascent training-crate artefacts (source stays; logs/dl/targets go) ────
+t4_ascent/_*.txt
+t4_ascent/_ckpt_dl/
+t4_ascent/_v*_log*/
+t4_ascent/target/
+t4_ascent/__pycache__/
+
+# ── Secondary build dirs ─────────────────────────────────────────────────────
+gpu_probe/target/
+_phase1_backup/
+__pycache__/

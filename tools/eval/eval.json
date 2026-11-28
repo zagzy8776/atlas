@@ -1,0 +1,7 @@
+[
+  {"question": "What is 2+2?", "category": "arithmetic", "expected": "4", "unanswerable": false},
+  {"question": "15+7=?", "category": "arithmetic", "expected": "22", "unanswerable": false},
+  {"question": "What is the capital of France?", "category": "factual", "expected": "Paris", "unanswerable": false},
+  {"question": "Who wrote Moby Dick?", "category": "factual", "expected": "Herman Melville", "unanswerable": false},
+  {"question": "Is the moon made of cheese?", "category": "factual", "expected": null, "unanswerable": true}
+]

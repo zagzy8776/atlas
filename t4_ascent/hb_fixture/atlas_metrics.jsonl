@@ -1,0 +1,5 @@
+{"k": "train", "step": 1000, "epoch": 0, "loss": 7.2, "lr": 0.0003, "gn": 1.0, "ms": 840, "vram_mb": 1200, "elapsed_min": 1, "chunk": "1"}
+{"k": "train", "step": 2000, "epoch": 0, "loss": 6.4, "lr": 0.0003, "gn": 1.1, "ms": 845, "vram_mb": 1200, "elapsed_min": 3, "chunk": "1"}
+{"k": "val", "step": 2000, "loss": 6.9, "chunk": "1"}
+{"k": "train", "step": 3000, "epoch": 0, "loss": 6.1, "lr": 0.0003, "gn": 0.9, "ms": 850, "vram_mb": 1210, "elapsed_min": 4, "chunk": "1"}
+{"k": "val", "step": 3000, "loss": 6.5, "chunk": "1"}

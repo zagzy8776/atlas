@@ -1,0 +1,18 @@
+==============================================================================
+HEARTBEAT amadiisdore/atlas-t4-heartbeat
+==============================================================================
+  train points  156   val points  15
+  steps        0 -> 15,500   (epoch 0, 216 min)
+  train loss   8.986127 -> 5.941518
+  ms/step      835 median
+  held-out     best 5.934610 @ step 14,999   last 5.934610
+  pulse health 6 published, 0 failed
+  last pulse   pulse 6 step 13400 rc=0 Warning: Your Kaggle API key is readable by other users on this system! To fix this, you can run 'chmod 600 /root/.kaggle/kagg
+  PROBE REPORT  (STALE — left by the last credential probe, NOT this run):
+    kaggle_cli: {'ok': True, 'detail': "Warning: Looks like you're using an outdated `kaggle` version (installed: 2.0.2), please consider upgrading to the latest version (2.2.2)\nKa"}
+    kaggle_secrets_module: {'ok': False, 'detail': 'ConnectionError: Connection error trying to communicate with service.'}
+    secret_names: {'ok': False, 'detail': "AttributeError: 'UserSecretsClient' object has no attribute 'get_secrets'"}
+    credential: {'ok': True, 'detail': 'access_token at /kaggle/input/atlas-t4-kernel-cred'}
+    cli_upgrade: {'ok': True, 'detail': 'pip rc=0: 2.0.2 -> 2.2.4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 2.7 MB/s eta 0:00:00'}
+    dataset_publish: {'ok': None, 'detail': 'publishing this very snapshot'}
+HB_SUMMARY {"dataset": "amadiisdore/atlas-t4-heartbeat", "dest": "E:\\realssabot-main (1)\\realssabot-main\\t4_ascent\\hb_live", "elapsed_min": 216, "epoch_last": 0, "loss_first": 8.986127, "loss_last": 5.941518, "ms_median": 835, "step_first": 0, "step_last": 15500, "train_points": 156, "val_best": 5.93461, "val_best_step": 14999, "val_last": 5.93461, "val_points": 15}

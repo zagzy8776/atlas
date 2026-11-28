@@ -1,0 +1,15 @@
+{
+  "id": "amadiisdore/atlas-t4-v10-domain-ascent",
+  "title": "Atlas T4 v10 Domain Ascent",
+  "code_file": "ascent.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "amadiisdore/atlas-domain-v10"
+  ],
+  "competition_sources": [],
+  "model_sources": []
+}

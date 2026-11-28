@@ -1,0 +1,251 @@
+{
+  "ckpt": "t4_ascent\\_ckpt_dl\\atlas_ckpt.bin",
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "per_seed": {
+    "1": {
+      "chars": 415,
+      "whitespace_tokens": 82,
+      "words": 68,
+      "mean_word_len": 4.51,
+      "in_lexicon": 56,
+      "in_lexicon_rate": 0.8235,
+      "oov_rate": 0.1765,
+      "sentences": 4,
+      "capitalized_start_rate": 0.75,
+      "distinct_1": 0.7647,
+      "distinct_2": 0.9552,
+      "distinct_3": 1.0,
+      "max_repeat_run": 2,
+      "comma_per_100w": 5.88,
+      "period_per_100w": 4.41,
+      "at_hyphen_per_100w": 0.0,
+      "year_in_parens": 0,
+      "bare_years": 4,
+      "newlines": 0
+    },
+    "2": {
+      "chars": 414,
+      "whitespace_tokens": 82,
+      "words": 72,
+      "mean_word_len": 4.43,
+      "in_lexicon": 60,
+      "in_lexicon_rate": 0.8333,
+      "oov_rate": 0.1667,
+      "sentences": 4,
+      "capitalized_start_rate": 0.5,
+      "distinct_1": 0.6944,
+      "distinct_2": 0.9296,
+      "distinct_3": 1.0,
+      "max_repeat_run": 1,
+      "comma_per_100w": 4.17,
+      "period_per_100w": 4.17,
+      "at_hyphen_per_100w": 0.0,
+      "year_in_parens": 0,
+      "bare_years": 1,
+      "newlines": 0
+    },
+    "3": {
+      "chars": 362,
+      "whitespace_tokens": 71,
+      "words": 59,
+      "mean_word_len": 4.53,
+      "in_lexicon": 44,
+      "in_lexicon_rate": 0.7458,
+      "oov_rate": 0.2542,
+      "sentences": 5,
+      "capitalized_start_rate": 0.8,
+      "distinct_1": 0.8475,
+      "distinct_2": 0.9828,
+      "distinct_3": 1.0,
+      "max_repeat_run": 1,
+      "comma_per_100w": 5.08,
+      "period_per_100w": 6.78,
+      "at_hyphen_per_100w": 0.0,
+      "year_in_parens": 0,
+      "bare_years": 3,
+      "newlines": 2
+    },
+    "4": {
+      "chars": 395,
+      "whitespace_tokens": 70,
+      "words": 63,
+      "mean_word_len": 4.97,
+      "in_lexicon": 49,
+      "in_lexicon_rate": 0.7778,
+      "oov_rate": 0.2222,
+      "sentences": 4,
+      "capitalized_start_rate": 0.75,
+      "distinct_1": 0.7778,
+      "distinct_2": 0.9839,
+      "distinct_3": 1.0,
+      "max_repeat_run": 1,
+      "comma_per_100w": 4.76,
+      "period_per_100w": 6.35,
+      "at_hyphen_per_100w": 0.0,
+      "year_in_parens": 0,
+      "bare_years": 0,
+      "newlines": 0
+    },
+    "5": {
+      "chars": 412,
+      "whitespace_tokens": 82,
+      "words": 58,
+      "mean_word_len": 5.0,
+      "in_lexicon": 46,
+      "in_lexicon_rate": 0.7931,
+      "oov_rate": 0.2069,
+      "sentences": 3,
+      "capitalized_start_rate": 0.6667,
+      "distinct_1": 0.8448,
+      "distinct_2": 0.9825,
+      "distinct_3": 1.0,
+      "max_repeat_run": 1,
+      "comma_per_100w": 10.34,
+      "period_per_100w": 3.45,
+      "at_hyphen_per_100w": 5.17,
+      "year_in_parens": 1,
+      "bare_years": 1,
+      "newlines": 0
+    }
+  },
+  "spread": {
+    "in_lexicon_rate": {
+      "mean": 0.7947,
+      "sd": 0.0354,
+      "min": 0.7458,
+      "max": 0.8333,
+      "range": 0.0875
+    },
+    "oov_rate": {
+      "mean": 0.2053,
+      "sd": 0.0354,
+      "min": 0.1667,
+      "max": 0.2542,
+      "range": 0.0875
+    },
+    "distinct_3": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "range": 0.0
+    },
+    "mean_word_len": {
+      "mean": 4.688,
+      "sd": 0.2739,
+      "min": 4.43,
+      "max": 5.0,
+      "range": 0.57
+    },
+    "max_repeat_run": {
+      "mean": 1.2,
+      "sd": 0.4472,
+      "min": 1,
+      "max": 2,
+      "range": 1
+    },
+    "at_hyphen_per_100w": {
+      "mean": 1.034,
+      "sd": 2.3121,
+      "min": 0.0,
+      "max": 5.17,
+      "range": 5.17
+    },
+    "year_in_parens": {
+      "mean": 0.2,
+      "sd": 0.4472,
+      "min": 0,
+      "max": 1,
+      "range": 1
+    },
+    "bare_years": {
+      "mean": 1.8,
+      "sd": 1.6432,
+      "min": 0,
+      "max": 4,
+      "range": 4
+    },
+    "capitalized_start_rate": {
+      "mean": 0.6933,
+      "sd": 0.1182,
+      "min": 0.5,
+      "max": 0.8,
+      "range": 0.3
+    },
+    "chars": {
+      "mean": 399.6,
+      "sd": 22.5455,
+      "min": 362,
+      "max": 415,
+      "range": 53
+    },
+    "comma_per_100w": {
+      "mean": 6.046,
+      "sd": 2.4785,
+      "min": 4.17,
+      "max": 10.34,
+      "range": 6.17
+    },
+    "distinct_1": {
+      "mean": 0.7858,
+      "sd": 0.0635,
+      "min": 0.6944,
+      "max": 0.8475,
+      "range": 0.1531
+    },
+    "distinct_2": {
+      "mean": 0.9668,
+      "sd": 0.024,
+      "min": 0.9296,
+      "max": 0.9839,
+      "range": 0.0543
+    },
+    "in_lexicon": {
+      "mean": 51,
+      "sd": 6.7823,
+      "min": 44,
+      "max": 60,
+      "range": 16
+    },
+    "newlines": {
+      "mean": 0.4,
+      "sd": 0.8944,
+      "min": 0,
+      "max": 2,
+      "range": 2
+    },
+    "period_per_100w": {
+      "mean": 5.032,
+      "sd": 1.4513,
+      "min": 3.45,
+      "max": 6.78,
+      "range": 3.33
+    },
+    "sentences": {
+      "mean": 4,
+      "sd": 0.7071,
+      "min": 3,
+      "max": 5,
+      "range": 2
+    },
+    "whitespace_tokens": {
+      "mean": 77.4,
+      "sd": 6.3087,
+      "min": 70,
+      "max": 82,
+      "range": 12
+    },
+    "words": {
+      "mean": 64,
+      "sd": 5.9582,
+      "min": 58,
+      "max": 72,
+      "range": 14
+    }
+  }
+}

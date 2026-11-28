@@ -1,0 +1,14 @@
+{
+  "id": "amadiisdore/atlas-t4-resume-gate-v2",
+  "title": "Atlas T4 Resume Gate v2",
+  "code_file": "ascent.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["amadiisdore/atlas-t4-slice-2m-v1", "amadiisdore/atlas-session-resume"],
+  "kernel_sources": ["amadiisdore/atlas-t4-generalize"],
+  "competition_sources": [],
+  "model_sources": []
+}

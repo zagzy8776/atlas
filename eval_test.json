@@ -1,0 +1,32 @@
+[
+  {
+    "question": "What is 2+2?",
+    "category": "mixed",
+    "expected": null,
+    "unanswerable": false
+  },
+  {
+    "question": "What is the capital of France?",
+    "category": "mixed",
+    "expected": null,
+    "unanswerable": false
+  },
+  {
+    "question": "What is the result of 15*3?",
+    "category": "mixed",
+    "expected": null,
+    "unanswerable": false
+  },
+  {
+    "question": "Who wrote Moby Dick?",
+    "category": "mixed",
+    "expected": null,
+    "unanswerable": false
+  },
+  {
+    "question": "Is the moon made of cheese?",
+    "category": "mixed",
+    "expected": null,
+    "unanswerable": true
+  }
+]

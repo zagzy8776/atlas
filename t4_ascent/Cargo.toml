@@ -1,0 +1,26 @@
+# t4_ascent — PHASE 5.1: THE T4 ASCENT (GPU-native Atlas training engine).
+#
+# Standalone by design (same doctrine as gpu_probe): the main Atlas build must
+# never pay GPU compile cost. This crate ports the EXACT training math of
+# src/train/backprop.rs to CUDA:
+#   Llama-style: RMSNorm -> RoPE -> causal attention (final-query only) ->
+#   SwiGLU FFN -> residual, final-position cross-entropy, AdamW (b2=0.98).
+# GEMMs go through cuBLAS; pointwise/reduction work through NVRTC kernels
+# compiled at runtime. No CUDA libs needed at BUILD time (dynamic loading).
+[package]
+name = "t4_ascent"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+cudarc = { version = "0.19", default-features = false, features = [
+    "std",
+    "driver",
+    "nvrtc",
+    "cublas",
+    "cuda-12010",
+    "fallback-dynamic-loading",
+] }
+
+[profile.release]
+opt-level = 3

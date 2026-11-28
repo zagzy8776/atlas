@@ -1,0 +1,37 @@
+==============================================================================
+HEARTBEAT SELFTEST (offline, against the shipped code)
+==============================================================================
+  (exec'd 7971 chars; chunk tag 7)
+  ok   4 train records from 8 lines
+  ok   1 val record
+  ok   junk ignored ('[cmd]', 'epoch ...', 'SESSION_PARAMS')
+  ok   seen advances to the line count
+  ok   step/epoch/ms/vram/lr captured
+  ok   nan loss parses (a divergence must publish, not vanish)
+  ok   inf grad_norm parses
+  ok   6.5e+00 loss parses
+  ok   scientific lr parses
+  ok   no duplicate records when nothing new arrived
+  ok   exactly one new record after a one-line append
+  ok   payload has one JSON object per line
+  ok   every line round-trips
+  ok   cumulative: the file holds the WHOLE history, not a delta
+  ok   HB_EVERY read from the environment
+  ok   HB_DATASET read from the environment
+  ok   first observation publishes immediately (last_pub sentinel -1)
+  ok   gaps between pulses are all >= HB_EVERY (bounds version count)
+  ok   a steady stream yields the expected number of pulses
+  ok   HB_MAX defaults to a bounded 24
+  ok   hb_creds never raises on a host with no secrets
+HB selftest-touch
+  ok   status file written
+  ok   ATLAS_HB_EVERY is in SESSION_KEYS (or preflight rejects the session)
+  ok   ATLAS_HB_DATASET is in SESSION_KEYS (or preflight rejects the session)
+  ok   ATLAS_HB_CHUNK is in SESSION_KEYS (or preflight rejects the session)
+  ok   ATLAS_HB_MAX is in SESSION_KEYS (or preflight rejects the session)
+  ok   start_heartbeat is CALLED before the training run
+  ok   the final pulse is taken after training
+  ok   the worker is stopped before the final pulse
+  ok   the embedded engine is still byte-identical to src/main.rs
+------------------------------------------------------------------------------
+30 passed, 0 failed

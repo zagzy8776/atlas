@@ -1,0 +1,19 @@
+{
+  "campaign": "phaseD-epoch1",
+  "why": "One continuous epoch over the 127,162,547-token corpus, cut into session-sized chunks whose step numbering, per-epoch shuffle, LR cosine and AdamW bias correction are all GLOBAL (main.rs:2110-2130), so the chain is schedule-identical to a single unsplit run.",
+  "payload_dataset": "amadiisdore/atlas-t4-103-full-v1",
+  "session_dataset": "amadiisdore/atlas-session-103full",
+  "cred_dataset": "amadiisdore/atlas-t4-kernel-cred",
+  "heartbeat_dataset": "amadiisdore/atlas-t4-heartbeat",
+  "kernel_dir_template": "kaggle_t4_siege",
+  "slugs": ["amadiisdore/atlas-t4-siege-a", "amadiisdore/atlas-t4-siege-b"],
+  "horizon_step": 496713,
+  "chunk_steps": 33000,
+  "chunk_max_minutes": 470,
+  "training_gpu_hours_per_chunk": 7.83,
+  "session_gpu_hours_per_chunk": 8.2,
+  "quota_gpu_hours_per_week": 28,
+  "quota_note": "Kaggle's public figure is ~30 T4 h/week; the driver paces to 28 and refuses to push past the allowance. CHANGING THIS NUMBER IS A HUMAN DECISION.",
+  "first_chunk": 1,
+  "expected_resume": {"1": "cold"}
+}

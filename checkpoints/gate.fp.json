@@ -1,0 +1,12 @@
+{
+  "model_family": "rust-transformer-v1",
+  "vocab_size": 260,
+  "embed_dim": 64,
+  "hidden_dim": 192,
+  "num_layers": 3,
+  "num_heads": 4,
+  "head_dim": 16,
+  "context_length": 32,
+  "parameter_count": 193472,
+  "tokenizer_hash": "a2b3767e8e0785b6"
+}

@@ -1,0 +1,4 @@
+STARTED every=1000 max=24 dataset='amadiisdore/atlas-t4-heartbeat' creds=secret
+pulse 1 step 1000 rc=0 Successfully created version 2
+pulse 2 step 2000 rc=0 Successfully created version 3
+pulse 3 step 3000 rc=1 403 Forbidden

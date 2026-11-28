@@ -1,0 +1,70 @@
+PUSH: 0
+Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/amadiisdore/atlas-t4-resume-gate
+[poll 0] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 1] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 2] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 3] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 4] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 5] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 6] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 7] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 8] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 9] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 10] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 11] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 12] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 13] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 14] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 15] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 16] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 17] chars=0 done=False status='he target machine actively refused it"))' | 
+[poll 18] chars=0 done=False status='m\' ([Errno 11001] getaddrinfo failed)"))' | 
+[poll 19] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 20] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 21] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 22] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 23] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 24] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 25] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 26] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 27] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 28] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 29] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 30] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 31] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 32] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 33] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 34] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 35] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 36] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 37] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 38] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 39] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 40] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 41] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 42] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 43] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 44] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 45] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 46] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 47] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 48] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 49] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 50] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 51] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 52] chars=0 done=False status="by the remote host', None, 10054, None))" | 
+[poll 53] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 54] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 55] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 56] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 57] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 58] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 59] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 60] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 61] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 62] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 63] chars=0 done=False status='e has status "KernelWorkerStatus.QUEUED"' | 
+[poll 64] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 65] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 66] chars=0 done=False status=' has status "KernelWorkerStatus.RUNNING"' | 
+[poll 67] chars=39730 done=True status='has status "KernelWorkerStatus.COMPLETE"' | step 35

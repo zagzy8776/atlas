@@ -1,0 +1,26 @@
+{
+ "kaggle_cli": {
+  "ok": true,
+  "detail": "Warning: Looks like you're using an outdated `kaggle` version (installed: 2.0.2), please consider upgrading to the latest version (2.2.2)\nKa"
+ },
+ "kaggle_secrets_module": {
+  "ok": false,
+  "detail": "ConnectionError: Connection error trying to communicate with service."
+ },
+ "secret_names": {
+  "ok": false,
+  "detail": "AttributeError: 'UserSecretsClient' object has no attribute 'get_secrets'"
+ },
+ "credential": {
+  "ok": true,
+  "detail": "access_token at /kaggle/input/atlas-t4-kernel-cred"
+ },
+ "cli_upgrade": {
+  "ok": true,
+  "detail": "pip rc=0: 2.0.2 -> 2.2.4 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 126.2/126.2 kB 2.7 MB/s eta 0:00:00"
+ },
+ "dataset_publish": {
+  "ok": null,
+  "detail": "publishing this very snapshot"
+ }
+}
